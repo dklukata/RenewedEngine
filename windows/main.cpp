@@ -336,6 +336,12 @@ int g_vehModel = -1;
 int g_prof = -1;
 double g_partCheck = 0;     // AudioNow() of the last look at the exhaust part
 re::Gearbox g_box;
+// [Manual]: the player changes gear with the keyboard
+bool g_manual = true, g_gearHud = true;
+int g_manualGear = 1, g_keyUp = 192, g_keyDown = 190, g_keyMode = 188;
+double g_hudAt = -10, g_hudKmh = 0;
+int g_hudGear = 1, g_hudGears = 5;
+bool g_hudShift = false;
 double g_lastTick = -10;    // AudioNow() of the last physics step of g_veh
 double g_statT = 0;
 
@@ -1131,6 +1137,7 @@ double OnDrive(uint8_t* veh, double thrust, float gas, uint8_t vanillaGear, floa
       if (auto tr = g_traffic.find(veh); tr != g_traffic.end()) g_traffic.erase(tr);
       g_veh = veh;
       g_vehModel = it->first;
+      g_manualGear = 1;
       g_prof = ProfileFor(veh, *it->second, &part, -1);
       g_partCheck = re::AudioNow();
       // this car's line now, its other lines next (no gap when it gets tuned)
@@ -1162,8 +1169,31 @@ double OnDrive(uint8_t* veh, double thrust, float gas, uint8_t vanillaGear, floa
     return thrust;
   }
 
-  const re::GearboxIn in = GearIn(veh, dt, playerDrives ? gas : 0, vanillaGear, vel, wheelsOnGround, cheat);
+  re::GearboxIn in = GearIn(veh, dt, playerDrives ? gas : 0, vanillaGear, vel, wheelsOnGround, cheat);
+  if (playerDrives) {
+    const int gears = int(g_box.spec().ratios.size());
+    const bool up = re::TelemetryKey(g_keyUp), down = re::TelemetryKey(g_keyDown), mode = re::TelemetryKey(g_keyMode);
+    if (mode) {
+      g_manual = !g_manual;
+      g_manualGear = std::max(1, g_box.out().gear);  // carry on in the gear it is in
+    }
+    if (g_manual) {
+      if (up && g_manualGear < gears) ++g_manualGear;
+      // no down-shift that would over-rev the engine
+      if (down && g_manualGear > 1 && g_box.wheelRpm(g_manualGear - 1, std::max(0.0, double(in.v))) < g_box.spec().limiter * 1.05)
+        --g_manualGear;
+      g_manualGear = std::clamp(g_manualGear, 1, std::max(1, gears));
+      in.manualGear = g_manualGear;
+    }
+  }
   const re::GearboxOut& o = g_box.step(in);
+  if (playerDrives) {
+    g_hudAt = re::AudioNow();
+    g_hudKmh = std::fabs(in.v) * 3.6;
+    g_hudGears = int(g_box.spec().ratios.size());
+    g_hudGear = o.gear < 0 ? -1 : g_manual ? g_manualGear : o.gear;
+    g_hudShift = g_manual && g_manualGear < g_hudGears && o.rpm > 0.9 * g_box.spec().redline;
+  }
   if (playerDrives && g_realDrive) thrust = RealThrust(veh, float(thrust), in, o, wheelsOnGround);
   else if (playerDrives && !g_vanillaDrive) thrust *= o.thrustMul;
 
@@ -1231,8 +1261,10 @@ using HudFn = void(__cdecl*)();
 HudFn g_origHud = nullptr;
 void __cdecl HudHook() {
   g_origHud();
+  if (g_gearHud && g_veh && !GameSilent() && re::AudioNow() - g_hudAt < 0.3)
+    re::GearHudDraw(g_hudGear, g_hudGears, g_hudKmh, g_manual, g_hudShift);
   if (g_telKey && re::TelemetryKey(g_telKey)) g_telShown = !g_telShown;
-  if (!g_telShown || GameSilent()) return;
+  if (!g_telOn || !g_telShown || GameSilent()) return;
   const double now = re::AudioNow();
   if (now - g_telAt > 0.3 || !g_veh) return;  // not driving a synthesized car
   re::EngineTelemetry t;
@@ -1337,6 +1369,12 @@ void ReadSettings() {
   g_telKey = int(IniNum(main, L"TelemetryKey", VK_F7, 0, 255));
   g_telScale = float(IniNum(main, L"TelemetryScale", 1.0, 0.5, 2.0));
   g_realDrive = IniBool(real, L"Enabled", false);
+  const wchar_t* man = L"Manual";
+  g_manual = IniBool(man, L"Enabled", true);
+  g_gearHud = IniBool(man, L"Hud", true);
+  g_keyUp = int(IniNum(man, L"UpKey", 192, 1, 254));
+  g_keyDown = int(IniNum(man, L"DownKey", 190, 1, 254));
+  g_keyMode = int(IniNum(man, L"ModeKey", 188, 1, 254));
   g_realBrake = IniBool(real, L"EngineBraking", true);
   g_realPower = IniNum(real, L"Power", 1.0, 0.3, 3.0);
   g_vanillaDrive = !g_realDrive && IniBool(box, L"VanillaDriving", true);
@@ -1379,7 +1417,11 @@ void Init() {
   HookCall("restart 1", 0x748E04, &RestartHook<0>, g_origRestart[0], 0x53C550);
   HookCall("restart 2", 0x748E3E, &RestartHook<1>, g_origRestart[1], 0x53C550);
   HookCall("restart 3", 0x53C758, &RestartHook<2>, g_origRestart[2], 0x53C550);
-  if (g_telOn) g_telOn = HookCall("telemetry panel", 0x53E4FF, &HudHook, g_origHud, 0x58FAE0);
+  if (g_telOn || g_gearHud) {
+    const bool ok = HookCall("telemetry panel", 0x53E4FF, &HudHook, g_origHud, 0x58FAE0);
+    g_telOn = g_telOn && ok;
+    g_gearHud = g_gearHud && ok;
+  }
 
   re::AudioHooks h;
   h.volume = &GameSfxVolume;

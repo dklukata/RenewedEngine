@@ -76,6 +76,7 @@ struct GearboxIn {
   int vanillaGear = 1;    // the game's own gear (0 = reverse)
   int cheat = 0;          // the game's thrust cheat argument (1: x1.2, 2: fixed factor)
   bool handbrake = false;
+  int manualGear = 0;     // 0 = automatic; 1..n = the gear the player picked
   double slope = 0;       // m/s2 that gravity takes from the car (uphill > 0), real mode
 };
 

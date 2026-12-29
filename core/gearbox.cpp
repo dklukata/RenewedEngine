@@ -220,6 +220,12 @@ void Gearbox::startShift(int to, double dur) {
 // The driver (or the gearbox's computer) picks the gear.
 void Gearbox::chooseGear(const GearboxIn& in, double gasF) {
   const int n = int(s_.ratios.size());
+  // manual: only the player changes gear
+  if (in.manualGear > 0) {
+    const int want = std::min(in.manualGear, n);
+    if (want != gear_ && sinceShift_ >= 0.1) startShift(want, want > gear_ ? s_.upTime : s_.downTime);
+    return;
+  }
   const double v = in.v;
   const bool conv = s_.kind == BoxKind::Converter, driver = s_.kind == BoxKind::Driver;
   if (std::fabs(v) < 0.8 && gear_ > 1) {
@@ -450,7 +456,7 @@ const GearboxOut& Gearbox::step(const GearboxIn& in) {
       const double T = limCut_ ? 0 : torqueFull * gasF * push * power_ * tm * shot;
       double a = pull(gear_, T) - (v > 1 ? kRolling : 0.0) + (s_.drag - drag_) * v * v;
       // the game is full of climbs no loaded truck could take: up to about 30 km/h every car gets up them
-      const double crawl = clampd((11 - v) / 7, 0, 1) * gasF;
+      const double crawl = in.manualGear > 2 ? 0.0 : clampd((11 - v) / 7, 0, 1) * gasF;
       if (crawl > 0) a = std::max(a, crawl * ((shifting_ ? 0.0 : 0.8) + std::max(0.0, in.slope)));
       o_.accel = a;
     } else if (in.brake < 0.01 && v > 2) {

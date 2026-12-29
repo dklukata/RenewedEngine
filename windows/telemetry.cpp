@@ -99,6 +99,26 @@ bool TelemetryKey(int vk) {
   return pressed;
 }
 
+void GearHudDraw(int gear, int gears, double kmh, bool manual, bool shiftNow) {
+  auto line = [](float y, const std::string& s, float w, float h, uint32_t color) {
+    SetBackground(false, false);
+    SetProportional(true);
+    SetJustify(false);
+    SetFontStyle(3);  // Pricedown
+    SetScale(SX(w), SY(h));
+    SetOrientation(0);
+    SetWrapx(W());
+    SetCentreSize(W());
+    SetEdge(1);
+    SetDropColor(Rgba(0, 0, 0, 255));
+    SetColor(color);
+    PrintString(SX(540), SY(y), s.c_str());
+  };
+  line(350, F("%.0f KM/H", kmh), 0.6f, 2.2f, Rgba(255, 255, 255));
+  const std::string g = gear < 0 ? std::string("REVERSA") : F("%s %d DE %d", manual ? "MARCHA" : "AUTO", gear, gears);
+  line(375, g, 0.5f, 1.8f, shiftNow ? Rgba(220, 40, 40) : Rgba(226, 165, 60));
+}
+
 void TelemetryDraw(const EngineTelemetry& tel, const GameTelemetry& g, float scale) {
   const grw::EngineSynth::Telemetry& e = tel.e;
   std::vector<Row> a, b;  // two columns
