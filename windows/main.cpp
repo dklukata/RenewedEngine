@@ -441,6 +441,36 @@ void SetUpSourcesSafe(uint8_t* veh, Sources& S, bool log) {
   }
 }
 
+// [Manual] NormalGears / SportGears / SportCars: the same number of gears for every car, spread for the game's speeds
+std::set<int> g_sportCars;
+int g_normalGears = 5, g_sportGears = 6;
+
+void ReadGearCounts() {
+  g_normalGears = int(IniNum(L"Manual", L"NormalGears", 5, 0, 6));
+  g_sportGears = int(IniNum(L"Manual", L"SportGears", 6, 0, 6));
+  wchar_t list[2048];
+  GetPrivateProfileStringW(L"Manual", L"SportCars",
+      L"402,411,415,429,451,477,480,494,502,503,506,533,541,558,559,560,561,562,565,587,589,602,603", list, 2048, IniPath().c_str());
+  g_sportCars.clear();
+  for (const wchar_t* c = list; *c;) {
+    wchar_t* end = nullptr;
+    const long id = wcstol(c, &end, 10);
+    if (end == c) { ++c; continue; }
+    g_sportCars.insert(int(id));
+    c = end;
+  }
+}
+
+// every forward gear ends at a set share of the top speed; the top gear keeps the profile's ratio (and the top speed)
+void SpreadGears(re::GearboxSpec& gs, bool sport) {
+  const int n = sport ? g_sportGears : g_normalGears;
+  if (n < 4 || gs.ratios.empty()) return;  // (0: the car's own gearbox)
+  static const double share[3][6] = {{0.29, 0.50, 0.74, 1}, {0.27, 0.44, 0.62, 0.81, 1}, {0.23, 0.37, 0.51, 0.66, 0.83, 1}};
+  const double top = gs.ratios.back(), k = gs.limiter / (0.96 * gs.redline);
+  gs.ratios.assign(size_t(n), top);
+  for (int g = 0; g < n - 1; g++) gs.ratios[size_t(g)] = top * k / share[n - 4][g];
+}
+
 bool IsBike(uint8_t* veh) { return At<int>(veh, 0x590) == 9; }  // CVehicle::m_nVehicleType
 
 // The gearbox for this car: the profile's ratios and engine, geared and scaled against the game's gearbox of this
@@ -460,6 +490,7 @@ void SetUpGearbox(uint8_t* veh, int prof, re::Gearbox& box, bool log, bool gameP
   gs.limiter = std::max(sp.limiterRpm, sp.redlineRpm + 50);
   // the car's own gearbox (torque converter, dual clutch or a manual shifted for you) and the way it is driven
   re::ApplyTransmission(gs, g_cat.boxes[size_t(prof)], sp);
+  if (g_gameSpeed && !IsBike(veh)) SpreadGears(gs, g_sportCars.count(At<int16_t>(veh, V_Model)) != 0);
   gs.finalDrive = sp.finalDrive;
   for (const auto& p : sp.torqueCurve) gs.torque.push_back({p[0], p[1]});
   gs.turbo = sp.turbo;
@@ -1461,6 +1492,7 @@ void ReadSettings() {
   g_realPower = IniNum(real, L"Power", 1.0, 0.3, 3.0);
   g_vanillaDrive = !g_realDrive && IniBool(box, L"VanillaDriving", true);
   g_gameSpeed = IniBool(man, L"GameSpeed", true);
+  ReadGearCounts();
   if (g_gameSpeed) {
     g_realDrive = false;
     g_vanillaDrive = true;
