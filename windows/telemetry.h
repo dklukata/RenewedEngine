@@ -24,8 +24,8 @@ struct GameTelemetry {
 /** draws the panel; scale 1 = the default size. Game thread, from the HUD's drawing */
 void TelemetryDraw(const EngineTelemetry& t, const GameTelemetry& g, float scale);
 
-/** the gear and speed, bottom right (gear -1 = reverse) */
-void GearHudDraw(int gear, int gears, double kmh, bool manual, bool shiftNow);
+/** the tachometer, bottom right (gear -1 = reverse, 0 = neutral) */
+void GearHudDraw(int gear, double kmh, double rpm, double redline, double limiter, bool manual, bool shiftNow);
 
 /** key pressed since the last call, only while the game window is in front */
 bool TelemetryKey(int vk);

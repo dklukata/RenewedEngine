@@ -99,24 +99,47 @@ bool TelemetryKey(int vk) {
   return pressed;
 }
 
-void GearHudDraw(int gear, int gears, double kmh, bool manual, bool shiftNow) {
-  auto line = [](float y, const std::string& s, float w, float h, uint32_t color) {
+void GearHudDraw(int gear, double kmh, double rpm, double redline, double limiter, bool manual, bool shiftNow) {
+  const float cx = SX(560), cy = SY(362), r = SY(52);
+  auto text = [](float x, float y, const std::string& s, float size, uint32_t color) {
     SetBackground(false, false);
     SetProportional(true);
     SetJustify(false);
     SetFontStyle(3);  // Pricedown
-    SetScale(SX(w), SY(h));
+    SetScale(SY(size * 0.28f), SY(size));
     SetOrientation(0);
     SetWrapx(W());
     SetCentreSize(W());
     SetEdge(1);
     SetDropColor(Rgba(0, 0, 0, 255));
     SetColor(color);
-    PrintString(SX(540), SY(y), s.c_str());
+    PrintString(x, y, s.c_str());
   };
-  line(350, F("%.0f KM/H", kmh), 0.6f, 2.2f, Rgba(255, 255, 255));
-  const std::string g = gear < 0 ? std::string("REVERSA") : F("%s %d DE %d", manual ? "MARCHA" : "AUTO", gear, gears);
-  line(375, g, 0.5f, 1.8f, shiftNow ? Rgba(220, 40, 40) : Rgba(226, 165, 60));
+  // the dial: 270 degrees of blocks, from bottom left over the top to bottom right
+  const double top = std::max(1000.0, std::ceil((limiter + 300) / 1000.0) * 1000.0);
+  const int blocks = 40;
+  const bool flash = (GetTickCount() / 80) & 1;
+  for (int i = 0; i <= blocks; i++) {
+    const double at = top * i / blocks;
+    const double ang = (225.0 - 270.0 * i / blocks) * 3.14159265 / 180.0;
+    const bool red = at >= redline * 0.92, lit = at <= rpm;
+    uint32_t c = lit ? (red ? Rgba(255, 45, 45) : Rgba(255, 190, 60)) : (red ? Rgba(110, 25, 25, 170) : Rgba(40, 40, 40, 170));
+    if (lit && shiftNow && flash) c = Rgba(255, 255, 255);
+    for (int k = 0; k < 4; k++) {  // a short radial tick
+      const float rr = r * (0.82f + 0.06f * k), s = SY(1.6f);
+      const float x = cx + float(std::cos(ang)) * rr, y = cy - float(std::sin(ang)) * rr;
+      Rect(x - s, y - s, x + s, y + s, c);
+    }
+  }
+  for (int n = 0; n <= int(top / 1000); n++) {  // thousands of rpm
+    const double ang = (225.0 - 270.0 * n * 1000.0 / top) * 3.14159265 / 180.0;
+    text(cx + float(std::cos(ang)) * r * 0.64f, cy - float(std::sin(ang)) * r * 0.64f - SY(4), F("%d", n), 0.8f,
+         n * 1000 >= redline * 0.92 ? Rgba(255, 80, 80) : Rgba(220, 220, 220));
+  }
+  const std::string g = gear < 0 ? "R" : gear == 0 ? "N" : F("%d", gear);
+  text(cx, cy - SY(17), g, 2.6f, shiftNow ? Rgba(255, 45, 45) : Rgba(255, 255, 255));
+  text(cx, cy + SY(22), F("%.0f", kmh), 1.7f, Rgba(255, 255, 255));
+  text(cx, cy + SY(40), manual ? "KM/H" : "AUTO KM/H", 0.8f, Rgba(226, 165, 60));
 }
 
 void TelemetryDraw(const EngineTelemetry& tel, const GameTelemetry& g, float scale) {

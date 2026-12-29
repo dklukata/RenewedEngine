@@ -342,6 +342,7 @@ int g_manualGear = 1, g_keyUp = 192, g_keyDown = 190, g_keyMode = 188;
 double g_hudAt = -10, g_hudKmh = 0;
 int g_hudGear = 1, g_hudGears = 5;
 bool g_hudShift = false;
+double g_hudRpm = 0, g_hudRed = 7000, g_hudMax = 7500;
 double g_lastTick = -10;    // AudioNow() of the last physics step of g_veh
 double g_statT = 0;
 
@@ -1106,7 +1107,7 @@ float RealThrust(uint8_t* veh, float thrust, const re::GearboxIn& in, const re::
   if (in.gas > 0.01 && a > 0 && in.slope > 0) a += in.slope * std::min(1.0, double(in.gas));
   const int driven = bike ? 1 : At<char>(h, 0x74) == '4' ? 4 : 2;
   const double out = a / 2500 * ts / (driven * G.k);
-  if (in.gas > 0.5 && a > 1.0 && in.cheat == 0 && !o.shifting && in.brake < 0.01 && !in.handbrake && ts > 0) {
+  if (in.gas > 0.5 && a > 1.0 && in.cheat == 0 && !o.shifting && !o.spinning && !o.launch && in.brake < 0.01 && !in.handbrake && ts > 0) {
     bool grip = wheelsOnGround >= (bike ? 1 : driven);
     if (!bike) {
       for (int i = 0; i < 4; i++) grip = grip && At<int>(veh, V_WheelState + 4 * i) == 0;  // (1 spinning, 2 sliding, 3 locked)
@@ -1118,6 +1119,45 @@ float RealThrust(uint8_t* veh, float thrust, const re::GearboxIn& in, const re::
     G.lastDt = in.dt;
   }
   return float(out);
+}
+
+// neutral and reverse, spinning tyres, and the slide of a down-shift too fast
+double ManualEffects(uint8_t* veh, double thrust, const re::GearboxIn& in, const re::GearboxOut& o, bool onGround, double dt) {
+  if (o.gear == 0) return 0;
+  if (o.gear < 0) return in.gas < 0 ? thrust : 0;  // reverse: the game's own reverse pedal (S)
+  if (in.gas < 0) return 0;                        // no reverse without selecting it
+  const float* mat = At<float*>(veh, V_Matrix);
+  float* move = reinterpret_cast<float*>(veh + 0x44);  // CPhysical::m_vecMoveSpeed (1/50 s units)
+  float* turn = reinterpret_cast<float*>(veh + 0x50);  // CPhysical::m_vecTurnSpeed
+  if (!mat || !onGround) return thrust;
+  const double t = re::AudioNow();
+  if (o.spinning) {
+    if (!IsBike(veh)) {
+      At<int>(veh, V_WheelState + 4) = 1;   // rear wheels spinning
+      At<int>(veh, V_WheelState + 12) = 1;
+      turn[2] += float(std::sin(t * 13.0) * 0.12 * dt);  // the tail wags
+    }
+    if (in.v < -0.5) {  // still rolling back: the spinning tyres stop it
+      At<float>(veh, V_Brake) = 0;
+      const double dv = 9.0 * dt / 50.0;
+      for (int i = 0; i < 2; i++) move[i] += float(mat[4 + i] * dv);
+    }
+    return thrust * 0.35;
+  }
+  if (o.overRev) {
+    const float k = float(std::max(0.0, 1.0 - 0.35 * dt));
+    move[0] *= k;
+    move[1] *= k;
+    const float steer = At<float>(veh, V_Steer);
+    if (!IsBike(veh)) {
+      const double kick = std::fabs(steer) > 0.03 ? steer * 0.22 : std::sin(t * 9.0) * 0.05;
+      turn[2] += float(kick * dt);
+      At<int>(veh, V_WheelState + 4) = 2;   // rear wheels sliding
+      At<int>(veh, V_WheelState + 12) = 2;
+    }
+    return 0;
+  }
+  return o.launch ? thrust * 1.35 : thrust;
 }
 
 double OnDrive(uint8_t* veh, double thrust, float gas, uint8_t vanillaGear, float vel, uint8_t wheelsOnGround, uint8_t cheat) {
@@ -1175,27 +1215,39 @@ double OnDrive(uint8_t* veh, double thrust, float gas, uint8_t vanillaGear, floa
     const bool up = re::TelemetryKey(g_keyUp), down = re::TelemetryKey(g_keyDown), mode = re::TelemetryKey(g_keyMode);
     if (mode) {
       g_manual = !g_manual;
-      g_manualGear = std::max(1, g_box.out().gear);  // carry on in the gear it is in
+      g_manualGear = g_box.out().gear;  // carry on in the gear it is in
     }
     if (g_manual) {
       if (up && g_manualGear < gears) ++g_manualGear;
-      // no down-shift that would over-rev the engine
-      if (down && g_manualGear > 1 && g_box.wheelRpm(g_manualGear - 1, std::max(0.0, double(in.v))) < g_box.spec().limiter * 1.05)
-        --g_manualGear;
-      g_manualGear = std::clamp(g_manualGear, 1, std::max(1, gears));
+      // down to neutral and reverse; a fast down-shift is allowed (over-rev), an absurd one is not
+      if (down && g_manualGear > -1) {
+        const int to = g_manualGear - 1;
+        const double fwd = in.v;
+        const bool ok = to >= 1 ? g_box.wheelRpm(to, std::max(0.0, fwd)) < g_box.spec().limiter * 1.9
+                        : to == -1 ? fwd < 3.0 : true;
+        if (ok) g_manualGear = to;
+      }
+      g_manualGear = std::clamp(g_manualGear, -1, std::max(1, gears));
+      in.manual = true;
       in.manualGear = g_manualGear;
+      // rolling back with the throttle held: the game takes it for the brake
+      if (g_manualGear >= 1 && in.v < -0.5 && Mem<int16_t>(0xB73458 + 0x20) > 0) in.gas = 1;
     }
   }
   const re::GearboxOut& o = g_box.step(in);
+  if (playerDrives && g_realDrive) thrust = RealThrust(veh, float(thrust), in, o, wheelsOnGround);
+  else if (playerDrives && !g_vanillaDrive) thrust *= o.thrustMul;
+  if (playerDrives && in.manual) thrust = ManualEffects(veh, thrust, in, o, wheelsOnGround > 0, dt);
   if (playerDrives) {
     g_hudAt = re::AudioNow();
     g_hudKmh = std::fabs(in.v) * 3.6;
     g_hudGears = int(g_box.spec().ratios.size());
-    g_hudGear = o.gear < 0 ? -1 : g_manual ? g_manualGear : o.gear;
-    g_hudShift = g_manual && g_manualGear < g_hudGears && o.rpm > 0.9 * g_box.spec().redline;
+    g_hudGear = g_manual ? g_manualGear : o.gear;
+    g_hudShift = g_manual && g_manualGear >= 1 && g_manualGear < g_hudGears && o.rpm > 0.9 * g_box.spec().redline;
+    g_hudRpm = o.rpm;
+    g_hudRed = g_box.spec().redline;
+    g_hudMax = g_box.spec().limiter;
   }
-  if (playerDrives && g_realDrive) thrust = RealThrust(veh, float(thrust), in, o, wheelsOnGround);
-  else if (playerDrives && !g_vanillaDrive) thrust *= o.thrustMul;
 
   // where it is heard from
   re::EngineFrame f;
@@ -1262,7 +1314,7 @@ HudFn g_origHud = nullptr;
 void __cdecl HudHook() {
   g_origHud();
   if (g_gearHud && g_veh && !GameSilent() && re::AudioNow() - g_hudAt < 0.3)
-    re::GearHudDraw(g_hudGear, g_hudGears, g_hudKmh, g_manual, g_hudShift);
+    re::GearHudDraw(g_hudGear, g_hudKmh, g_hudRpm, g_hudRed, g_hudMax, g_manual, g_hudShift);
   if (g_telKey && re::TelemetryKey(g_telKey)) g_telShown = !g_telShown;
   if (!g_telOn || !g_telShown || GameSilent()) return;
   const double now = re::AudioNow();

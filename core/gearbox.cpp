@@ -220,12 +220,6 @@ void Gearbox::startShift(int to, double dur) {
 // The driver (or the gearbox's computer) picks the gear.
 void Gearbox::chooseGear(const GearboxIn& in, double gasF) {
   const int n = int(s_.ratios.size());
-  // manual: only the player changes gear
-  if (in.manualGear > 0) {
-    const int want = std::min(in.manualGear, n);
-    if (want != gear_ && sinceShift_ >= 0.1) startShift(want, want > gear_ ? s_.upTime : s_.downTime);
-    return;
-  }
   const double v = in.v;
   const bool conv = s_.kind == BoxKind::Converter, driver = s_.kind == BoxKind::Driver;
   if (std::fabs(v) < 0.8 && gear_ > 1) {
@@ -308,14 +302,30 @@ const GearboxOut& Gearbox::step(const GearboxIn& in) {
   sinceShift_ += dt;
 
   const bool backwards = v < -0.5 || (in.gas < -0.01 && v < 1.0);
-  if (backwards) {
-    if (gear_ != -1) gear_ = from_ = -1, shifting_ = false;
-  } else if (gear_ < 1) {
-    gear_ = from_ = 1;
-    shifting_ = false;
+  clockT_ += dt;
+  if (in.manual) {
+    const int want = std::max(-1, std::min(in.manualGear, n));
+    if (want != gear_) {
+      if (want <= 0 || gear_ <= 0) {
+        // into first from neutral or reverse with the engine high (or still rolling back): the tyres spin
+        if (want == 1 && gasF > 0.5 && (rpm_ > 0.55 * s_.redline || v < -2.0)) spinT_ = 0.9;
+        gear_ = from_ = want;
+        shifting_ = false;
+        sinceShift_ = 0;
+      } else if (sinceShift_ >= 0.1) {
+        startShift(want, want > gear_ ? s_.upTime : s_.downTime);
+      }
+    }
+  } else {
+    if (backwards) {
+      if (gear_ != -1) gear_ = from_ = -1, shifting_ = false;
+    } else if (gear_ < 1) {
+      gear_ = from_ = 1;
+      shifting_ = false;
+    }
+    if (gear_ > n) gear_ = n;
+    if (!shifting_ && gear_ >= 1) chooseGear(in, gasF);
   }
-  if (gear_ > n) gear_ = n;
-  if (!shifting_ && gear_ >= 1) chooseGear(in, gasF);
   if (shifting_) {
     shiftT_ += dt;
     if (shiftT_ >= shiftDur_) shifting_ = false;
@@ -331,14 +341,16 @@ const GearboxOut& Gearbox::step(const GearboxIn& in) {
   lock_ += ((lockWanted ? 1.0 : 0.0) - lock_) * std::min(1.0, (lockWanted ? 1.5 : 6.0) * dt);
 
   // ---- engine speed: a target and how fast the engine may get there
-  const bool revFree = std::fabs(v) < 2.0 && in.onGround && gasAbs > 0.05 && (in.handbrake || in.brake > 0.5);
+  const bool neutral = in.manual && gear_ == 0;
+  const bool revFree = neutral || (std::fabs(v) < 2.0 && in.onGround && gasAbs > 0.05 && (in.handbrake || in.brake > 0.5));
   double tgt, upRate = 25000, downRate = 25000;
   bool free = false;
   double thr = gasAbs;   // the pedal the engine sees
   double push = 1;       // share of the push that reaches the wheels while shifting
   if (revFree) {
     // stopped with the handbrake (or the brake) and the gas: in neutral, the engine revs freely to the limiter
-    tgt = s_.idle + (s_.limiter + 60 - s_.idle) * gasAbs;
+    if (neutral) thr = gasF;
+    tgt = s_.idle + (s_.limiter + 60 - s_.idle) * thr;
     upRate = 11000, downRate = freeFall(rpm_, gasAbs);
     free = true;
   } else if (!in.onGround && gear_ != 0) {
@@ -405,6 +417,19 @@ const GearboxOut& Gearbox::step(const GearboxIn& in) {
   rpm_ += clampd(tgt - rpm_, -downRate * dt, upRate * dt);
   rpm_ = clampd(rpm_, s_.idle * 0.9, s_.limiter + 20);
 
+  // manual: a down-shift too fast, or spinning tyres: the engine bounces off the limiter
+  if (gasF < 0.3 || !in.manual || gear_ != 1) spinT_ = 0;
+  o_.overRev = in.manual && gear_ >= 1 && !shifting_ && wheelRpm(gear_, v) > s_.limiter * 1.02 && v > 3;
+  const bool wasSpinning = spinT_ > 0;
+  if (spinT_ > 0 && v > -0.5) spinT_ -= dt;
+  o_.spinning = spinT_ > 0;
+  if (wasSpinning && !o_.spinning && gasF > 0.5) launchT_ = 1.5;
+  launchT_ = gasF > 0.5 && gear_ >= 1 ? std::max(0.0, launchT_ - dt) : 0.0;
+  o_.launch = launchT_ > 0 && !o_.spinning;
+  if (o_.overRev || o_.spinning) {
+    rpm_ = s_.limiter - (std::fmod(clockT_, 0.11) < 0.055 ? 0.0 : 280.0);
+    thr = 1;
+  }
   // rev limiter: fuel cut at the limiter, back on 80 rpm lower
   if (rpm_ >= s_.limiter) limCut_ = true;
   else if (rpm_ < s_.limiter - 80) limCut_ = false;
@@ -456,7 +481,7 @@ const GearboxOut& Gearbox::step(const GearboxIn& in) {
       const double T = limCut_ ? 0 : torqueFull * gasF * push * power_ * tm * shot;
       double a = pull(gear_, T) - (v > 1 ? kRolling : 0.0) + (s_.drag - drag_) * v * v;
       // the game is full of climbs no loaded truck could take: up to about 30 km/h every car gets up them
-      const double crawl = in.manualGear > 2 ? 0.0 : clampd((11 - v) / 7, 0, 1) * gasF;
+      const double crawl = in.manual && in.manualGear > 2 ? 0.0 : clampd((11 - v) / 7, 0, 1) * gasF;
       if (crawl > 0) a = std::max(a, crawl * ((shifting_ ? 0.0 : 0.8) + std::max(0.0, in.slope)));
       o_.accel = a;
     } else if (in.brake < 0.01 && v > 2) {
@@ -483,7 +508,7 @@ const GearboxOut& Gearbox::step(const GearboxIn& in) {
   o_.rpm = rpm_;
   o_.throttle = thr;
   o_.load = load;
-  o_.limiter = gasAbs > 0.5 && rpm_ >= s_.limiter - 120;
+  o_.limiter = o_.overRev || o_.spinning || (gasF > 0.5 && rpm_ >= s_.limiter - 120);
   o_.gear = gear_;
   o_.synthGear = gear_ < 0 ? 0 : gear_ == 0 ? 1 : gear_ + 1;
   o_.outRev = std::fabs(v) / s_.wheelRadius / (2 * kPi) * fd_;

@@ -76,7 +76,8 @@ struct GearboxIn {
   int vanillaGear = 1;    // the game's own gear (0 = reverse)
   int cheat = 0;          // the game's thrust cheat argument (1: x1.2, 2: fixed factor)
   bool handbrake = false;
-  int manualGear = 0;     // 0 = automatic; 1..n = the gear the player picked
+  bool manual = false;    // the player picks the gear
+  int manualGear = 1;     // -1 reverse, 0 neutral, 1..n
   double slope = 0;       // m/s2 that gravity takes from the car (uphill > 0), real mode
 };
 
@@ -100,6 +101,9 @@ struct GearboxOut {
   double lockup = 0;      // converter lock-up clutch, 0..1
   bool real = false;      // real mode: accel replaces the game's push (not in reverse, nor in a burnout)
   double accel = 0;       // m/s2 at the driven wheels, negative = engine braking
+  bool overRev = false;   // manual: a down-shift too fast for that gear
+  bool spinning = false;  // manual: clutch dumped, the tyres spin
+  bool launch = false;    // manual: the tyres have gripped, a hard pull
 };
 
 class Gearbox {
@@ -141,6 +145,7 @@ class Gearbox {
   double fd_ = 4, forceK_ = 1, tmax_ = 1;
   GearboxOut o_;
   int gear_ = 1, from_ = 1;
+  double spinT_ = 0, launchT_ = 0, clockT_ = 0;
   bool shifting_ = false;
   double shiftT_ = 0, shiftDur_ = 0.3, sinceShift_ = 10;
   double demand_ = 0, prevGas_ = 0, gasOnT_ = 0, liftT_ = 0, spirit_ = 0, accel_ = 0, prevV_ = 0;
