@@ -403,7 +403,7 @@ const GearboxOut& Gearbox::step(const GearboxIn& in) {
     }
   }
   // the game pushes the car as fast as it likes (downhill, nitro): the revs level off below the limiter
-  if (gamePush_ && !free) {
+  if (gamePush_ && !free && (!in.manual || gear_ == n)) {
     const double cap = s_.limiter - 150, from = std::min(0.94 * s_.redline, cap - 100);
     if (gear_ == n && tgt > from) tgt = from + (cap - from) * (1 - std::exp(-(tgt - from) / (cap - from)));
     tgt = std::min(tgt, cap);

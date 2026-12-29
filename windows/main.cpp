@@ -27,6 +27,17 @@
 #include "grw/car_spec.h"
 #include "grw/json.h"
 
+// what the NFSU2 Dashboard script reads (it asks this module for "NFSEngine_State")
+struct DashState {
+  int valid;     // the player drives a car with our gearbox
+  float needle;  // thousands of rpm on the dial
+  int sprite;    // gear picture: 10 + gear, 20 = N, 21 = R
+  int present;   // written by the dashboard script: it is running
+  int mode;      // (the script reads it)
+};
+extern "C" __declspec(dllexport) DashState NFSEngine_State = {0, 0, 20, 0, 0};
+
+
 namespace {
 
 // ---- log, ini ----------------------------------------------------------------------------------------------------
@@ -338,6 +349,7 @@ double g_partCheck = 0;     // AudioNow() of the last look at the exhaust part
 re::Gearbox g_box;
 // [Manual]: the player changes gear with the keyboard
 bool g_manual = true, g_gearHud = true;
+bool g_gameSpeed = true;  // [Manual] GameSpeed: the game's own speed, shaped by the gear
 int g_manualGear = 1, g_keyUp = 192, g_keyDown = 190, g_keyMode = 188;
 double g_hudAt = -10, g_hudKmh = 0;
 int g_hudGear = 1, g_hudGears = 5;
@@ -1160,6 +1172,18 @@ double ManualEffects(uint8_t* veh, double thrust, const re::GearboxIn& in, const
   return o.launch ? thrust * 1.35 : thrust;
 }
 
+// manual gears on top of the game's own push: each gear ends at its limiter, the top gear keeps the game's top speed
+double GameSpeedThrust(double thrust, const re::GearboxIn& in, const re::GearboxOut& o) {
+  const int g = o.gear, n = int(g_box.spec().ratios.size());
+  if (g < 1 || o.spinning || o.overRev) return thrust;
+  const double v = std::max(0.0, double(in.v));
+  const double rpm = g_box.wheelRpm(g, v);
+  if (g < n && thrust > 0 && rpm >= g_box.spec().limiter) return 0;
+  double mul = g == 1 ? 1.15 : g == 2 ? 1.08 : 1.0;
+  if (g > 1) mul *= std::clamp((rpm / g_box.spec().redline - 0.08) / 0.35, 0.15, 1.0);  // too high a gear: it lugs
+  return thrust * mul;
+}
+
 double OnDrive(uint8_t* veh, double thrust, float gas, uint8_t vanillaGear, float vel, uint8_t wheelsOnGround, uint8_t cheat) {
   void* ped = PlayerPed();
   const bool playerDrives = ped && veh == FindPlayerVehicle(-1, false) && At<void*>(veh, V_Driver) == ped;
@@ -1167,6 +1191,7 @@ double OnDrive(uint8_t* veh, double thrust, float gas, uint8_t vanillaGear, floa
     auto it = g_modelCar.find(At<int16_t>(veh, V_Model));
     if (it == g_modelCar.end()) {
       if (veh == g_veh) Release();
+      NFSEngine_State.valid = 0;
       return thrust;
     }
     if (veh != g_veh || it->first != g_vehModel) {
@@ -1237,6 +1262,7 @@ double OnDrive(uint8_t* veh, double thrust, float gas, uint8_t vanillaGear, floa
   const re::GearboxOut& o = g_box.step(in);
   if (playerDrives && g_realDrive) thrust = RealThrust(veh, float(thrust), in, o, wheelsOnGround);
   else if (playerDrives && !g_vanillaDrive) thrust *= o.thrustMul;
+  if (playerDrives && in.manual && g_gameSpeed) thrust = GameSpeedThrust(thrust, in, o);
   if (playerDrives && in.manual) thrust = ManualEffects(veh, thrust, in, o, wheelsOnGround > 0, dt);
   if (playerDrives) {
     g_hudAt = re::AudioNow();
@@ -1247,6 +1273,9 @@ double OnDrive(uint8_t* veh, double thrust, float gas, uint8_t vanillaGear, floa
     g_hudRpm = o.rpm;
     g_hudRed = g_box.spec().redline;
     g_hudMax = g_box.spec().limiter;
+    NFSEngine_State.needle = float(std::clamp(o.rpm / std::max(1.0, g_hudRed) * 8.5, 0.0, 9.3));
+    NFSEngine_State.sprite = g_hudGear < 0 ? 21 : g_hudGear == 0 ? 20 : 10 + std::min(g_hudGear, 9);
+    NFSEngine_State.valid = 1;
   }
 
   // where it is heard from
@@ -1313,7 +1342,8 @@ using HudFn = void(__cdecl*)();
 HudFn g_origHud = nullptr;
 void __cdecl HudHook() {
   g_origHud();
-  if (g_gearHud && g_veh && !GameSilent() && re::AudioNow() - g_hudAt < 0.3)
+  if (!g_veh || re::AudioNow() - g_hudAt > 0.3) NFSEngine_State.valid = 0;
+  if (g_gearHud && !NFSEngine_State.present && g_veh && !GameSilent() && re::AudioNow() - g_hudAt < 0.3)
     re::GearHudDraw(g_hudGear, g_hudKmh, g_hudRpm, g_hudRed, g_hudMax, g_manual, g_hudShift);
   if (g_telKey && re::TelemetryKey(g_telKey)) g_telShown = !g_telShown;
   if (!g_telOn || !g_telShown || GameSilent()) return;
@@ -1430,6 +1460,11 @@ void ReadSettings() {
   g_realBrake = IniBool(real, L"EngineBraking", true);
   g_realPower = IniNum(real, L"Power", 1.0, 0.3, 3.0);
   g_vanillaDrive = !g_realDrive && IniBool(box, L"VanillaDriving", true);
+  g_gameSpeed = IniBool(man, L"GameSpeed", true);
+  if (g_gameSpeed) {
+    g_realDrive = false;
+    g_vanillaDrive = true;
+  }
   g_fdScale = IniNum(box, L"FinalDriveScale", 0, 0, 5);
   g_trafficCars = int(IniNum(traffic, L"Cars", 4, 0, 10));
   g_trafficOn = IniBool(traffic, L"Enabled", true) && g_trafficCars > 0;
@@ -1469,7 +1504,7 @@ void Init() {
   HookCall("restart 1", 0x748E04, &RestartHook<0>, g_origRestart[0], 0x53C550);
   HookCall("restart 2", 0x748E3E, &RestartHook<1>, g_origRestart[1], 0x53C550);
   HookCall("restart 3", 0x53C758, &RestartHook<2>, g_origRestart[2], 0x53C550);
-  if (g_telOn || g_gearHud) {
+  {  // always: it also tells the dashboard when the car is no longer ours
     const bool ok = HookCall("telemetry panel", 0x53E4FF, &HudHook, g_origHud, 0x58FAE0);
     g_telOn = g_telOn && ok;
     g_gearHud = g_gearHud && ok;
