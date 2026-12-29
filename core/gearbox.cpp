@@ -417,6 +417,8 @@ const GearboxOut& Gearbox::step(const GearboxIn& in) {
   rpm_ += clampd(tgt - rpm_, -downRate * dt, upRate * dt);
   rpm_ = clampd(rpm_, s_.idle * 0.9, s_.limiter + 20);
 
+  // 1st with the throttle while still rolling back: the tyres spin until they stop the car, and a moment longer
+  if (in.manual && gear_ == 1 && gasF > 0.5 && v < -1.0 && spinT_ <= 0) spinT_ = 0.6;
   // manual: a down-shift too fast, or spinning tyres: the engine bounces off the limiter
   if (gasF < 0.3 || !in.manual || gear_ != 1) spinT_ = 0;
   o_.overRev = in.manual && gear_ >= 1 && !shifting_ && wheelRpm(gear_, v) > s_.limiter * 1.02 && v > 3;

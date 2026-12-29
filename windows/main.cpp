@@ -444,6 +444,7 @@ void SetUpSourcesSafe(uint8_t* veh, Sources& S, bool log) {
 // [Manual] NormalGears / SportGears / SportCars: the same number of gears for every car, spread for the game's speeds
 std::set<int> g_sportCars;
 int g_normalGears = 5, g_sportGears = 6;
+double g_accel = 1.0;  // [Manual] Acceleration
 
 void ReadGearCounts() {
   g_normalGears = int(IniNum(L"Manual", L"NormalGears", 5, 0, 6));
@@ -1175,14 +1176,14 @@ double ManualEffects(uint8_t* veh, double thrust, const re::GearboxIn& in, const
   if (!mat || !onGround) return thrust;
   const double t = re::AudioNow();
   if (o.spinning) {
-    if (!IsBike(veh)) {
-      At<int>(veh, V_WheelState + 4) = 1;   // rear wheels spinning
-      At<int>(veh, V_WheelState + 12) = 1;
-      turn[2] += float(std::sin(t * 13.0) * 0.12 * dt);  // the tail wags
+    if (!IsBike(veh)) {  // the driven wheels spin (0 front left, 1 rear left, 2 front right, 3 rear right)
+      const char drive = At<char>(At<uint8_t*>(veh, V_Handling), 0x74);
+      for (int i = 0; i < 4; i++)
+        if (drive == '4' || (i & 1) == (drive == 'F' ? 0 : 1)) At<int>(veh, V_WheelState + 4 * i) = 1;
     }
-    if (in.v < -0.5) {  // still rolling back: the spinning tyres stop it
+    if (in.v < -0.5) {  // still rolling back: the weight carries it on while the spinning tyres slow it down
       At<float>(veh, V_Brake) = 0;
-      const double dv = 9.0 * dt / 50.0;
+      const double dv = 6.0 * dt / 50.0;
       for (int i = 0; i < 2; i++) move[i] += float(mat[4 + i] * dv);
     }
     return thrust * 0.35;
@@ -1200,19 +1201,34 @@ double ManualEffects(uint8_t* veh, double thrust, const re::GearboxIn& in, const
     }
     return 0;
   }
-  return o.launch ? thrust * 1.35 : thrust;
+  return thrust;
 }
 
-// manual gears on top of the game's own push: each gear ends at its limiter, the top gear keeps the game's top speed
-double GameSpeedThrust(double thrust, const re::GearboxIn& in, const re::GearboxOut& o) {
-  const int g = o.gear, n = int(g_box.spec().ratios.size());
-  if (g < 1 || o.spinning || o.overRev) return thrust;
+// [Manual] GameSpeed: our own acceleration up to the game's top speed, instead of the game's push (it gets there in a
+// few seconds). It grows with the revs of the gear and drops with each gear, so speed, gear and sound go together
+double OwnThrust(uint8_t* veh, float gameThrust, const re::GearboxIn& in, const re::GearboxOut& o, uint8_t wheelsOnGround) {
+  const uint8_t* h = At<uint8_t*>(veh, V_Handling);
+  const int g = o.gear, n = std::max(2, int(g_box.spec().ratios.size()));
+  const double vmax = std::max(10.0, At<float>(h + 0x2C, 0x58) * 50.0);
   const double v = std::max(0.0, double(in.v));
-  const double rpm = g_box.wheelRpm(g, v);
-  if (g < n && thrust > 0 && rpm >= g_box.spec().limiter) return 0;
-  double mul = g == 1 ? 1.15 : g == 2 ? 1.08 : 1.0;
-  if (g > 1) mul *= std::clamp((rpm / g_box.spec().redline - 0.08) / 0.35, 0.15, 1.0);  // too high a gear: it lugs
-  return thrust * mul;
+  const double r = g_box.wheelRpm(g, v) / g_box.spec().redline;
+  const bool bike = IsBike(veh);
+  double a = (bike || g_sportCars.count(At<int16_t>(veh, V_Model)) ? 5.6 : 4.0) * std::clamp(vmax / 50.0, 0.75, 1.15);
+  if (!bike && At<float>(h, 4) >= 3000) a *= 0.7;  // trucks and buses
+  a *= g_accel * std::pow(0.40, double(g - 1) / double(n - 1));
+  a *= r < 0.25 ? 0.75 + r : r < 0.85 ? 1.0 : std::max(0.7, 1.0 - (r - 0.85) * 1.5);
+  if (g > 1) a *= std::clamp((r - 0.08) / 0.35, 0.15, 1.0);  // too high a gear: it lugs
+  const double x = std::min(1.0, v / vmax);
+  a *= 1.0 - 0.55 * x * x * x;
+  if (o.shifting) a *= 0.15;
+  if (in.cheat == 1) a *= 1.2;
+  if (g < n && g_box.wheelRpm(g, v) >= g_box.spec().limiter) a = 0;
+  const double gas = std::clamp(double(in.gas), 0.0, 1.0);
+  re::GearboxOut push = o;
+  push.real = true;
+  // RealThrust gives the push before the game's air drag: add it, so what is left is the acceleration above
+  push.accel = gas > 0.01 && a > 0 ? (a + At<float>(veh, V_AirResistance) * v * v) * gas : 0;
+  return RealThrust(veh, gameThrust, in, push, wheelsOnGround);
 }
 
 double OnDrive(uint8_t* veh, double thrust, float gas, uint8_t vanillaGear, float vel, uint8_t wheelsOnGround, uint8_t cheat) {
@@ -1293,7 +1309,7 @@ double OnDrive(uint8_t* veh, double thrust, float gas, uint8_t vanillaGear, floa
   const re::GearboxOut& o = g_box.step(in);
   if (playerDrives && g_realDrive) thrust = RealThrust(veh, float(thrust), in, o, wheelsOnGround);
   else if (playerDrives && !g_vanillaDrive) thrust *= o.thrustMul;
-  if (playerDrives && in.manual && g_gameSpeed) thrust = GameSpeedThrust(thrust, in, o);
+  if (playerDrives && g_gameSpeed && o.gear >= 1) thrust = OwnThrust(veh, float(thrust), in, o, wheelsOnGround);
   if (playerDrives && in.manual) thrust = ManualEffects(veh, thrust, in, o, wheelsOnGround > 0, dt);
   if (playerDrives) {
     g_hudAt = re::AudioNow();
@@ -1493,6 +1509,7 @@ void ReadSettings() {
   g_vanillaDrive = !g_realDrive && IniBool(box, L"VanillaDriving", true);
   g_gameSpeed = IniBool(man, L"GameSpeed", true);
   ReadGearCounts();
+  g_accel = IniNum(man, L"Acceleration", 1.0, 0.3, 3.0);
   if (g_gameSpeed) {
     g_realDrive = false;
     g_vanillaDrive = true;
