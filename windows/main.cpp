@@ -347,6 +347,16 @@ int g_vehModel = -1;
 int g_prof = -1;
 double g_partCheck = 0;     // AudioNow() of the last look at the exhaust part
 re::Gearbox g_box;
+// shared with ConduccionPro (it asks this module for "RE_Link"): gear and rpm out, a power multiplier in
+struct ReLink {
+  unsigned version, tick;
+  int gear, gears;
+  float rpm, redline, limiter;
+  int shifting, manual, ownPush;
+  float powerMul;
+};
+extern "C" __declspec(dllexport) ReLink RE_Link = {1, 0, 1, 5, 800, 7000, 7200, 0, 0, 0, 1.0f};
+double LinkPower() { return std::clamp(double(RE_Link.powerMul), 0.3, 3.0); }
 // [Manual]: the player changes gear with the keyboard
 bool g_manual = true, g_gearHud = true;
 bool g_gameSpeed = true;  // [Manual] GameSpeed: the game's own speed, shaped by the gear
@@ -1146,6 +1156,7 @@ float RealThrust(uint8_t* veh, float thrust, const re::GearboxIn& in, const re::
   // the game's top speed stays (missions and races count on it)
   if (in.v >= At<float>(h + 0x2C, 0x58) * 50.0 * (in.cheat == 1 ? 1.2 : 1.0) && o.accel > 0) return 0;
   double a = o.accel;
+  if (a > 0 && !g_gameSpeed) a *= LinkPower();
   if (a < 0 && (!g_realBrake || in.gas > 0.01)) return 0;  // (off the gas the game asks for none)
   // the game's gravity is twice the real one: the push carries half of a climb, so that it costs what a real one does
   if (in.gas > 0.01 && a > 0 && in.slope > 0) a += in.slope * std::min(1.0, double(in.gas));
@@ -1222,6 +1233,7 @@ double OwnThrust(uint8_t* veh, float gameThrust, const re::GearboxIn& in, const 
   a *= 1.0 - 0.55 * x * x * x;
   if (o.shifting) a *= 0.15;
   if (in.cheat == 1) a *= 1.2;
+  a *= LinkPower();
   if (g < n && g_box.wheelRpm(g, v) >= g_box.spec().limiter) a = 0;
   const double gas = std::clamp(double(in.gas), 0.0, 1.0);
   re::GearboxOut push = o;
@@ -1323,6 +1335,15 @@ double OnDrive(uint8_t* veh, double thrust, float gas, uint8_t vanillaGear, floa
     NFSEngine_State.needle = float(std::clamp(o.rpm / std::max(1.0, g_hudRed) * 8.5, 0.0, 9.3));
     NFSEngine_State.sprite = g_hudGear < 0 ? 21 : g_hudGear == 0 ? 20 : 10 + std::min(g_hudGear, 9);
     NFSEngine_State.valid = 1;
+    RE_Link.gear = g_hudGear;
+    RE_Link.gears = g_hudGears;
+    RE_Link.rpm = float(o.rpm);
+    RE_Link.redline = float(g_hudRed);
+    RE_Link.limiter = float(g_hudMax);
+    RE_Link.shifting = o.shifting;
+    RE_Link.manual = g_manual;
+    RE_Link.ownPush = g_gameSpeed || g_realDrive;
+    ++RE_Link.tick;
   }
 
   // where it is heard from
