@@ -55,10 +55,21 @@ struct SynthOut {
   float* blastIn = nullptr;  // backfires at the intake
 };
 
+/** Another simulation that a mod brings for some of its cars. EngineSynth then plays it, and all the rest of that class sleeps. */
+class GuestEngine {
+ public:
+  virtual ~GuestEngine() = default;
+  virtual void render(const SynthOut& o, int n, const EngineParams& p) = 0;
+  virtual void flatShift(double seconds) = 0;
+};
+
 class EngineSynth {
  public:
+  /** set once by such a mod, before the first synth: makes the car's engine, or nullptr to leave the car to this synth */
+  static inline std::unique_ptr<GuestEngine> (*makeGuest)(const CarSpec& car, double sampleRate, uint32_t seed, int quality) = nullptr;
   static inline double testSteep = 0.3, testJet = 1, testEddy = 1;  // the exhaust waves' steepening (0.86 x ~0.35 bar a unit); tests
-  EngineSynth(const CarSpec& spec, double sampleRate, uint32_t seed = 0);
+  /** quality: 1 to 4, for makeGuest only */
+  EngineSynth(const CarSpec& spec, double sampleRate, uint32_t seed = 0, int quality = 1);
   ~EngineSynth();
   /** n samples (one block) with parameters constant over the block */
   void render(const SynthOut& o, int n, const EngineParams& p);
@@ -120,6 +131,7 @@ class EngineSynth {
   Turbo* turboModelTest() { return turbo ? &tb_ : nullptr; }
 
  private:
+  std::unique_ptr<GuestEngine> guest_;  // of makeGuest
   struct Port {
     double exT = 1e9, exDur = 0.005, exAmp = 0, inT = 1e9, inDur = 0.005, inAmp = 0;
     int64_t inWait = -1;
@@ -148,7 +160,7 @@ class EngineSynth {
   /** 0..1: this model of car's own small differences (the bonnet's and the body's sound, for the render) */
   double own(int i) const { return own_[i & 15]; }
   /** four-stroke petrol engines play on pipes.h, the others on the pipe network here */
-  bool onPipes() const { return pipes_ != nullptr; }
+  bool onPipes() const { return pipes_ != nullptr || guest_ != nullptr; }
   double idleFixDb() const { return idleFixDb_; }
   /** tests: what goes into the exhaust's saturation (its knee is at 0.6) */
   struct SatProbe { double n = 0, over = 0, peak = 0, in2 = 0, err2 = 0; };

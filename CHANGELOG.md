@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+Nothing changes in the game.
+
+### Technical changes
+
+- A mod built on `core` can bring its own simulation for some of its cars: `EngineSynth::makeGuest`, called for each synth that is built. It returns a `GuestEngine`,
+  or nothing to leave the car to this synth.
+- `EngineFrame::quality` and `AudioPrepare(profiles, quality)`: 1 to 4, passed on to that simulation. The synths are kept apart by quality.
+
 ## 0.6.0
 
 Clearer petrol engines, with more of the exhaust, and a new rotary. For both packs. The diesels, the scooters and the motorbikes keep their sound.

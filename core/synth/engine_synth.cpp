@@ -487,8 +487,10 @@ struct EngineSynth::Net {
   OpenEnd* open = nullptr;
 };
 
-EngineSynth::EngineSynth(const CarSpec& sp, double sampleRate, uint32_t sd)
+EngineSynth::EngineSynth(const CarSpec& sp, double sampleRate, uint32_t sd, int quality)
     : SR(sampleRate), mt_(sd ? sd : std::random_device{}()) {
+  if (makeGuest) guest_ = makeGuest(sp, SR, sd, quality);
+  if (guest_) return;
   const json::Value& p = sp.raw;
   cyl = sp.cylinders > 0 ? sp.cylinders : 4;
   rotary = sp.engineType == EngineType::Rotary;
@@ -1011,7 +1013,10 @@ double EngineSynth::rand() {
 void EngineSynth::gearboxEvent(const char* kind, double amp, double delay) {
   if (gbx) gbx->queue(kind, amp, delay);
 }
-void EngineSynth::flatShift(double seconds) { flatLeft = int64_t(RoundUp(std::min(0.2, seconds) * SR)); }
+void EngineSynth::flatShift(double seconds) {
+  if (guest_) return guest_->flatShift(seconds);
+  flatLeft = int64_t(RoundUp(std::min(0.2, seconds) * SR));
+}
 
 // ---------------------------------------------------------------- afterfire
 // What leaves unburnt into the exhaust (misfires, slow combustions, intake film that evaporates,
@@ -2964,6 +2969,7 @@ void EngineSynth::thermApply() {
 }
 
 EngineSynth::Telemetry EngineSynth::telemetry() const {
+  if (guest_) return {};
   Telemetry t;
   t.rpm = rpm; t.redline = redline; t.throttle = thr; t.load = load;
   t.limiterKind = limKind; t.limiter = limiterOn; t.fuelCut = fuelCut; t.flatShift = flat;
@@ -3064,6 +3070,7 @@ double EngineSynth::voice(double x, int out) {
 }
 
 void EngineSynth::render(const SynthOut& O, int n, const EngineParams& P) {
+  if (guest_) return guest_->render(O, n, P);
   const double rpmT = P.rpm, thrT = P.throttle, loadT = P.load, intr = P.interior;
   const bool limReq = P.limiter;
   Gearbox* gb = gbx.get();

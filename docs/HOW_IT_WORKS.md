@@ -122,6 +122,8 @@ When a car goes away its synth goes back to a pool (16 kept) and the next car of
     output holds. The hiss of the jet is scaled to the engine's size: big engines drowned in it.
   - The runners stand in a row along the plenum, a bore apart: what the far cylinders draw reaches the throttle later and fainter.
   - Nothing bends its peaks. A sharp crack leaves the synth whole, and the mixer's limiter turns it down if it must.
+- **A guest** (`EngineSynth::makeGuest`): a mod built on `core` can bring its own simulation for some of its cars. It is asked for each synth that is built. For a car it
+  takes, `EngineSynth` only passes the calls on to it.
 - **The rotary** (`rotary.cpp`). It is driven the same way (`EngineModel`); `EngineSynth::rotarySpec` gives it every pipe and box of the sheet.
   - Two rotors half a turn apart, three faces each. A face is a mass of gas with its pressure, temperature and share of burnt gas. It takes three turns of
     the shaft, between ports that the seals uncover: the exhaust's is in the housing's rim, or in the side plates when `exCam` is short.
