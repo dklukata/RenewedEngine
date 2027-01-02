@@ -24,6 +24,7 @@ struct EngineFrame {
   bool soft = false;      // comes in slowly (traffic)
   bool light = false;       // the light synth: half the sample rate, half the cost
   int profile = -1;       // index into the profiles
+  int quality = 1;        // of the full synth, 1 to 4: for a mod's own simulation (EngineSynth::makeGuest)
   double rpm = 800, throttle = 0, load = 0, outRev = 0, speed = 0;
   int synthGear = 1;
   bool limiter = false;
@@ -69,7 +70,7 @@ void AudioRender(float* out, int blocks);
 
 // ---- for the game thread
 /** builds these profiles' synths ahead of need, the first one first (a car's stock line, then its tuning lines) */
-void AudioPrepare(const std::vector<int>& profiles);
+void AudioPrepare(const std::vector<int>& profiles, int quality = 1);
 /** this car's state for the next physics step; active = false lets its voice fade out and end. Returns the flames
  *  its exhaust spat since the last push (and their energy, cylinder charges); -1: no voice is free, the car is not heard */
 int AudioPush(const EngineFrame& f, double* flameEnergy = nullptr);

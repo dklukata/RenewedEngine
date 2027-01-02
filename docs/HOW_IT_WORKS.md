@@ -93,9 +93,9 @@ When a car goes away its synth goes back to a pool (16 kept) and the next car of
   leaves in a closed-throttle charge (slow, late burns): the race V8 uses 0.6.
   A rotary is its own case: its three faces do all the strokes at once, so each face's intake opens while the face
   ahead still exhausts (strong dilution on a closed throttle); its chamber is long, thin and moving, so the flame
-  never reaches the trailing end and 5-13 % of the mixture is quenched unburnt, and the exhaust port opens while that
+  never reaches the trailing end and 2-5 % of the mixture is quenched unburnt, and the exhaust port opens while that
   end still burns (hot, burning gas leaves with it); its oil pump meters oil into the chambers, fuel cut or not. On
-  the overrun about a third of its fuelled faces misfire, and their charge goes out into a manifold the burning faces
+  the overrun the faces that hold too much burnt gas misfire, and their charge goes out into a manifold the burning faces
   keep lit: the rotary crackles on a lift.
 - **Loud waves are not small sounds.** The crest of an exhaust pulse runs in hotter, already moving gas and catches up
   with its foot (`Pipe::readSteep`: a delay that depends on the wave's own pressure), so its front steepens along each
@@ -120,7 +120,25 @@ When a car goes away its synth goes back to a pool (16 kept) and the next car of
     the exhaust gets a lift around 90 Hz.
   - The compressor plays every engine as loud, so each car's loudness is put back once, when it is built, up to what the
     output holds. The hiss of the jet is scaled to the engine's size: big engines drowned in it.
-- **Simulated cylinders** (`cylinders.cpp`, for the diesels, the rotary and the two-strokes). At every sample each
+  - The runners stand in a row along the plenum, a bore apart: what the far cylinders draw reaches the throttle later and fainter.
+  - Nothing bends its peaks. A sharp crack leaves the synth whole, and the mixer's limiter turns it down if it must.
+- **A guest** (`EngineSynth::makeGuest`): a mod built on `core` can bring its own simulation for some of its cars. It is asked for each synth that is built. For a car it
+  takes, `EngineSynth` only passes the calls on to it.
+- **The rotary** (`rotary.cpp`). It is driven the same way (`EngineModel`); `EngineSynth::rotarySpec` gives it every pipe and box of the sheet.
+  - Two rotors half a turn apart, three faces each. A face is a mass of gas with its pressure, temperature and share of burnt gas. It takes three turns of
+    the shaft, between ports that the seals uncover: the exhaust's is in the housing's rim, or in the side plates when `exCam` is short.
+  - The chamber is long and thin: a part of the charge goes on burning in its trailing end until the port opens. At idle, what the last burn left
+    decides which faces burn.
+  - Pipes are two waves, one each way, carried by the mean flow. A crest runs faster than its trough, up to a standing shock. The wall takes little,
+    and only from what vibrates.
+  - Where the width changes, the flow loses its head as a jet, and that jet flutters. A catalytic converter rubs like a filter. A silencer is its own
+    rooms and pierced tubes.
+  - Packing (`wool`): short pieces of pierced tube, each with the weight of the gas in its holes, a layer of fibres near the tube, a deeper one, and the
+    flow along both layers from a piece to the next. The resistance grows with the heat of the fibres.
+  - The intake has its runners, plenum, throttle, duct, airbox and filter, down to its mouth.
+  - What is heard is the pressure at one metre from the tips and from the intake's mouth, and the block. A slow ear follows the loudness, never the wave, to
+    fit the forty decibels between an idle and a full pull.
+- **Simulated cylinders** (`cylinders.cpp`, for the diesels and the two-strokes). At every sample each
   cylinder has a volume (rod and crank), a pressure, a mass and a share of burnt gas. It compresses, burns (a Wiebe
   curve; a diesel's premixed knock, then its slower burn), loses heat to its walls, and trades gas through its valves:
   an orifice flow, choked at blowdown, solved together with the wave in the pipe behind. Manifold vacuum, boost, back
@@ -141,13 +159,10 @@ When a car goes away its synth goes back to a pool (16 kept) and the next car of
 - **A tuning line's level.** A freer line comes out louder by itself, up to what the output holds. When it is built, its
   level is set so that only the short cracks of its waves (6 % of the time) reach the soft ceiling: more, and the body of
   the sound is squashed into a buzz.
-- **Engines without valves** (`chambers.cpp`), with the same gas laws.
-  - *Rotary*: two rotors of three faces, 1080 degrees of shaft per face, a sine for a volume. The exhaust stays open 393
-    degrees, so two faces share it for a while and its pipe is never shut. The burn is long (half at ~32 degrees), and
-    14 % or more of it smoulders until the port opens. The apex seals leak. At idle, burns are uneven and some fail.
-  - *Two-stroke*: a crankcase with reeds, transfers and an exhaust port opened by the piston. The fresh charge pushes the
-    burnt gas out, some follows it and comes back with the pipe's wave. A cylinder still full of burnt gas does not
-    light. Off its power band (from the torque curve) it burns badly: set by hand, not a result of the pipe.
+- **The two-stroke** (`chambers.cpp`), with the same gas laws: a crankcase with reeds, transfers and an exhaust port
+  opened by the piston. The fresh charge pushes the burnt gas out, some follows it and comes back with the pipe's
+  wave. A cylinder still full of burnt gas does not light. Off its power band (from the torque curve) it burns badly:
+  set by hand, not a result of the pipe.
 - **The tone curve** (`voice`, optional). Seven octave bands from 100 Hz to 6.4 kHz and a level, one set at idle and one from
   there up. The Vanilla pack uses it to bring each engine towards the tone of the car's original sound. Those sounds were only
   measured: none is played.

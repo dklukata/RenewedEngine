@@ -3,22 +3,21 @@
 // flow, choked at blowdown, solved together with the wave in the pipe behind), the mixture burns (Wiebe curve; a diesel's
 // premixed knock, then its diffusion burn) and the walls take heat. What the exhaust and the intake play is that flow:
 // reversion at a closed throttle, tuning of the runners, a cam's overlap, compression ratio, valve count and spark timing
-// all come out of it instead of being drawn. A rotary's chambers and a two-stroke's cylinders (chambers.cpp) follow the
-// same gas laws with their own volumes and ports.
+// all come out of it instead of being drawn. A two-stroke's cylinders (chambers.cpp) follow the same gas laws
+// with their own ports. (Four-stroke petrol engines play on pipes.h, rotaries on rotary.h.)
 #pragma once
 #include <algorithm>
 #include <vector>
 
 namespace grw {
 
-enum class CylinderKind { FourStroke, Rotary, TwoStroke };
+enum class CylinderKind { FourStroke, TwoStroke };
 
 struct CylinderSpec {
   CylinderKind kind = CylinderKind::FourStroke;
   double bore = 0.086, stroke = 0.086;  // m
   double cr = 10;                       // compression ratio
   double rod = 3.3;                     // rod length / crank radius
-  double chamber = 654e-6;              // rotary: swept volume of a chamber (m3)
   double caseCr = 1.4;                  // two-stroke: compression ratio of the crankcase
   double inArea = 1e-3;                 // two-stroke: the inlet's bore behind the reeds (m2)
   int valves = 4;                       // per cylinder
@@ -37,7 +36,6 @@ class Cylinders {
     double a50 = 8;       // where half has burnt (degrees after top dead centre)
     double dur = 50;      // length of the burn (degrees)
     double premix = 0;    // diesel: share that burns at once after the ignition delay
-    double tail = 0;      // rotary: share still burning slowly in the trailing end of the chamber
   };
   /** the pipe behind a valve: wave arriving, what it becomes */
   struct Pipe { double in = 0, out = 0; };
@@ -58,11 +56,8 @@ class Cylinders {
   double lastRes(int i) const { return c_[size_t(i)].res0; }
   double lastFill(int i) const { return c_[size_t(i)].fill0; }
 
-  /** one sample at this phase of the cycle (0..1): ex[i], in[i] are the pipes behind the valves (a rotary: one of each per
-   *  rotor, shared by its three faces) */
+  /** one sample at this phase of the cycle (0..1): ex[i], in[i] are the pipes behind the valves */
   void step(double phase, Pipe* ex, Pipe* in);
-  /** the pipe a cylinder empties into */
-  int port(int i) const { return s_.kind == CylinderKind::Rotary ? i % 2 : i; }
 
   // what happened in this step
   double flow(int i) const { return c_[size_t(i)].qx; }  // exhaust flow, in wave units (> 0: out)
@@ -89,13 +84,10 @@ class Cylinders {
     Burn b;
   };
   double flowInto(double d, double k2, double z, double pUp) const;
-  void initRotary();
   void initTwoStroke();
-  void resetChambers();
-  void stepRotary(double da, Pipe* ex, Pipe* in);
+  void resetTwoStroke();
   void stepTwoStroke(double phase, double da, Pipe* ex, Pipe* in);
   void outOf(Cyl& c, double share, double burntShare);
-  double turn_ = 0;                // rotary: where the shaft is in the three turns of a face's cycle (0..1)
   std::vector<float> exPort_, trPort_;  // two-stroke: port areas over a turn (m2)
   CylinderSpec s_;
   std::vector<Cyl> c_;

@@ -28,8 +28,11 @@ struct PipeSpec {
   bool turbo = false;
   double turbine = 3.5e-4;   // m²: the turbine's throat
   double intake = 1;         // the intake's level
+  double exhaust = 1;        // the exhaust's
+  double steep = 1;          // how fast a wave's crest catches up with its trough, down to 0: it never breaks into a shock
   double breath = 1;         // the rush of air through the throttle
   double jet = 1;            // the hiss of the gas, at the valves and at the tip
+  std::vector<double> place;  // per cylinder: its runner's distance to the throttle, along the plenum (m); none: all at one point
   double airbox[3] = {1, 1, 1};  // the intake's three resonances: a small airbox's lie higher than a big one's
   double tick = 1;           // the valves shutting on their seats, heard at idle
   double mech = 1, mechTone = 1;  // the mechanical noise: its level (a bike's engine is bare), its pitch
@@ -47,18 +50,30 @@ struct PipeCtl {
   double inside = 0;           // 0 heard from outside, 1 in the cabin
 };
 
-class PipeEngine {
+/** the gas between an engine's cylinders and the open air, as engine_synth.cpp drives it: pipes.h's, or rotary.h's */
+class EngineModel {
+ public:
+  virtual ~EngineModel() = default;
+  /** cylinder c's next charge: how strong it burns, and whether it lights */
+  virtual void charge(int c, double heat, bool lights) = 0;
+  virtual void control(const PipeCtl& c) = 0;
+  virtual void sample(double& ex, double& in, double& mech) = 0;
+  /** the share of burnt gas in a cylinder's charge; the gas's speed at the tip (m/s) */
+  virtual double burnt(int) const { return 0; }
+  virtual double tipSpeed() const { return 0; }
+  uint32_t opened = 0;  // this sample: the cylinders whose exhaust valve has just opened
+  double work = 0;      // J on the crank, this sample
+};
+
+class PipeEngine : public EngineModel {
  public:
   void init(const PipeSpec& s, double sampleRate, uint32_t seed);
   /** the revs jumped (a test, a new car): no transient */
   void setPhase(double degrees);
-  /** cylinder c's next charge: how strong it burns, and whether it lights */
-  void charge(int c, double heat, bool lights) { heat_[size_t(c)] = heat; lit_[size_t(c)] = lights; }
-  void control(const PipeCtl& c) { ctl_ = c; }
+  void charge(int c, double heat, bool lights) override { heat_[size_t(c)] = heat; lit_[size_t(c)] = lights; }
+  void control(const PipeCtl& c) override { ctl_ = c; }
   /** one sample, with the compressor's gain already on it */
-  void sample(double& ex, double& in, double& mech);
-  uint32_t opened = 0;  // this sample: the cylinders whose exhaust valve has just opened
-  double work = 0;      // J on the crank, this sample
+  void sample(double& ex, double& in, double& mech) override;
 
  private:
   struct Tube {
@@ -91,6 +106,9 @@ class PipeEngine {
   std::vector<double> p_, V_, m_, fb_, mf_, th_, back_, bS_, bD_, bX_, Q_, pA_, heat_;
   std::vector<char> burning_, lit_;
   std::vector<Tube> pri_, run_, sec_, mid_, cha_, chb_, tail_;
+  std::vector<double> way_;    // what each runner draws, on its way through the plenum to the throttle
+  std::vector<double> late_, near_;  // per cylinder: samples to get there, and how much of it does
+  size_t wayAt_ = 0;
   double theta_ = 0, pm_ = 1e5, pc_ = 1e5, Vp_ = 2e-3, At_ = 2e-3, thr_ = 0, sumIn_ = 0, dpB_ = 0, exT_ = 700, Mex_ = 0, Mth_ = 0;
   double phase_ = 0, ierr_ = 0, isum_ = 0, phi_ = 1, idleSpark_ = 0, tqAcc_ = 0, tqMean_ = 0, tqLast_ = 0;
   int tqN_ = 0, valve_ = 0;

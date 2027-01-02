@@ -139,8 +139,10 @@ engine:
 
 - **Four-stroke petrol engines**: the sound comes from the geometry above and the exhaust line. To adjust it: `voice.level` and
   `voice.idleLevel` (dB, the whole engine), `voice.full` and `voice.idle` (a tone curve), `detail` (small noises) and, in `soundTone`, `intake`, `lope`
-  and `turbo`. The other `soundTone` values are hardly heard on them.
-- **Diesels, rotary, two-strokes**: `soundTone`: `bright`, `roar`, `pulse`, `noise`, `gain`, `intake`, `idleGain`, `turbo` and
+  and `turbo`. The other `soundTone` values are hardly heard on them. Use a tone curve only to imitate another sound, as
+  the Vanilla pack does: on an engine that sounds wrong it hides the defect. Correct the size that is wrong, most often in the exhaust line.
+- **The rotary**: the same, with `detail.out` for its level. No tone curve.
+- **Diesels, two-strokes**: `soundTone`: `bright`, `roar`, `pulse`, `noise`, `gain`, `intake`, `idleGain`, `turbo` and
   `knock` (diesel).
 
 `stockExhaust` names the exhaust line of the engine's cars.

@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(RenewedEngine VERSION 0.5.1 LANGUAGES CXX RC)
+project(RenewedEngine VERSION 0.6.0 LANGUAGES CXX RC)
 add_compile_definitions(RE_VERSION="${PROJECT_VERSION}")
 configure_file(windows/version.rc.in ${CMAKE_BINARY_DIR}/version.rc @ONLY)
 

@@ -41,7 +41,7 @@ struct Voice {
   bool have = false;      // g_m
   double interval = 1.0 / 30;
   // audio thread
-  int profile = -1;
+  int profile = -1, quality = 1;
   std::unique_ptr<grw::EngineSynth> eng[2];  // [0] the full synth, [1] the light one (a far car); both while they cross
   std::unique_ptr<CarRender> mix[2];
   double part[2] = {0, 0};  // the crossfade
@@ -113,6 +113,11 @@ std::map<int, int> g_bad;  // audio thread: synths thrown away, per profile (3 o
 // thread, and building every car's every exhaust line at start-up would take far too long. A synth has its own state,
 // so two taxis need two synths: the built ones go back to a pool when their car goes away.
 constexpr int kLight = 1 << 20;   // added to a profile's index: its light synth
+constexpr int kQuality = 1 << 21;  // and the quality of its full one (0 to 3 times this)
+/** what the built synths are filed under */
+int Key(int profile, bool light, int quality) {
+  return profile < 0 ? -1 : light ? profile + kLight : profile + (std::clamp(quality, 1, 4) - 1) * kQuality;
+}
 constexpr size_t kKeepIdle = 16;  // idle synths kept (the player's other lines, the traffic just passed)
 std::mutex g_bm;
 std::condition_variable g_bcv;
@@ -126,7 +131,7 @@ struct Idle { int profile; double t; std::unique_ptr<grw::EngineSynth> eng; };
 std::vector<Idle> g_idle;
 
 void WantLocked(int profile, bool first) {  // g_bm held
-  if (!g_profiles || profile < 0 || (profile & ~kLight) >= int(g_profiles->size())) return;
+  if (!g_profiles || profile < 0 || (profile & (kLight - 1)) >= int(g_profiles->size())) return;
   g_pending[profile]++;
   if (first) g_want.push_front(profile);
   else g_want.push_back(profile);
@@ -188,7 +193,7 @@ Pose Lerp(const Pose& a, const Pose& b, double t) {
 
 void DropSynths(Voice& R) {
   for (int i = 0; i < 2; i++) {
-    if (R.eng[i]) GiveBack(R.profile + (i ? kLight : 0), std::move(R.eng[i]));
+    if (R.eng[i]) GiveBack(Key(R.profile, i, R.quality), std::move(R.eng[i]));
     if (R.mix[i]) R.mix[i]->reset();
     R.part[i] = 0;
   }
@@ -216,14 +221,15 @@ bool RenderVoice(Voice& R, float* out, int n, bool silent, std::map<int, int>& w
   const bool dying = R.die > 0;
   const bool want = have && b.active && (dying ? R.die < 0.75 : !stale) && !silent;
 
-  if (b.profile >= 0 && b.profile != R.profile) {  // another car or another exhaust line
+  if (b.profile >= 0 && (b.profile != R.profile || b.quality != R.quality)) {  // another car or another exhaust line
     DropSynths(R);
     R.profile = b.profile;
+    R.quality = b.quality;
     R.curInit = false;
     R.lastShift = b.shiftCount;
   }
   const int L = b.light ? 1 : 0;
-  if (!R.eng[L] && R.profile >= 0 && want) R.eng[L] = TakeSynth(R.profile + (L ? kLight : 0), waiting);
+  if (!R.eng[L] && R.profile >= 0 && want) R.eng[L] = TakeSynth(Key(R.profile, L, R.quality), waiting);
   // the full and the light synth cross in 0.15 s, once the wanted one is ready
   const bool first = R.part[0] + R.part[1] <= 0;
   if (R.eng[L]) {
@@ -233,7 +239,7 @@ bool RenderVoice(Voice& R, float* out, int n, bool silent, std::map<int, int>& w
   }
   for (int i = 0; i < 2; i++) {
     if (R.eng[i] && R.part[i] <= 0) {
-      GiveBack(R.profile + (i ? kLight : 0), std::move(R.eng[i]));
+      GiveBack(Key(R.profile, i, R.quality), std::move(R.eng[i]));
       if (R.mix[i]) R.mix[i]->reset();
     }
     if (R.eng[i] && !R.mix[i]) R.mix[i] = std::make_unique<CarRender>(i ? g_sr / 2.0 : double(g_sr));
@@ -324,7 +330,7 @@ bool RenderVoice(Voice& R, float* out, int n, bool silent, std::map<int, int>& w
     float sum = 0;
     for (int k = 0; k < m; k++) sum += g_scratch[k];
     if (!std::isfinite(sum)) {
-      const int p = R.profile + (i ? kLight : 0);
+      const int p = Key(R.profile, i, R.quality);
       if (g_hooks.log) g_hooks.log("synth '%s' went wrong: %s", (*g_profiles)[size_t(R.profile)].id.c_str(), g_bad[p] < 2 ? "started again" : "given up");
       g_bad[p]++;
       R.eng[i].reset();
@@ -405,11 +411,14 @@ void AudioBuildLoop() {
       n = g_builds++;
     }
     const double t0 = Now();
-    const size_t id = size_t(p & ~kLight);
+    const size_t id = size_t(p & (kLight - 1));
     const bool light = (p & kLight) != 0;
     // each copy its own seed: two cars of the same model do not sound exactly alike
-    auto s = std::make_unique<grw::EngineSynth>((*g_profiles)[id], light ? g_sr / 2.0 : double(g_sr), 1234u + unsigned(id) + 7919u * n);
-    if (g_hooks.log) g_hooks.log("synth '%s'%s ready in %.0f ms", (*g_profiles)[id].id.c_str(), light ? " (light)" : "", (Now() - t0) * 1000);
+    auto s = std::make_unique<grw::EngineSynth>((*g_profiles)[id], light ? g_sr / 2.0 : double(g_sr), 1234u + unsigned(id) + 7919u * n, 1 + p / kQuality);
+    if (g_hooks.log) {
+      const std::string kind = light ? " (light)" : p >= kQuality ? " (quality " + std::to_string(1 + p / kQuality) + ")" : "";
+      g_hooks.log("synth '%s'%s ready in %.0f ms", (*g_profiles)[id].id.c_str(), kind.c_str(), (Now() - t0) * 1000);
+    }
     std::lock_guard<std::mutex> lk(g_bm);
     g_pending[p]--;
     g_held[p]++;
@@ -417,7 +426,9 @@ void AudioBuildLoop() {
   }
 }
 
-void AudioPrepare(const std::vector<int>& profiles) {
+void AudioPrepare(const std::vector<int>& wanted, int quality) {
+  std::vector<int> profiles;
+  for (int p : wanted) profiles.push_back(Key(p, false, quality));
   {
     std::lock_guard<std::mutex> lk(g_bm);
     for (size_t i = profiles.size(); i-- > 0;)  // the first one first

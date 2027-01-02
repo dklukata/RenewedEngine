@@ -17,5 +17,7 @@
 - **Rules of the project:**
   - Everything is in English.
   - No code or recordings are taken from other mods.
+  - A sound problem is solved in the simulation, never with a filter or a tone curve: they hide the defect, and it stays. Correct the size that is
+    wrong, or simulate what is missing. (The Vanilla pack's tone curves are its purpose: the tone of the original sounds.)
   - The game thread must never wait on the audio thread.
   - Every game address is for `gta_sa.exe` 1.0 US.

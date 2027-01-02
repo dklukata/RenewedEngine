@@ -11,7 +11,7 @@
       "set": {"idleRpm": 780, "redlineRpm": 6900, "limiterRpm": 7100,
               "soundTone": {"bright": 0.863, "intake": 0.687},
               "detail": {"airbox": 1.017, "mech": 2.395, "uneven": 1.025},
-              "acoustics": {"manifold": {"primary": [0.4, 38.7], "primaryLens": [0.4, 0.421, 0.421, 0.4]}, "exCam": 251, "inCam": 247}},
+              "acoustics": {"manifold": {"primary": [0.4, 38.7], "primaryLens": [0.365, 0.425, 0.437, 0.373]}, "exCam": 251, "inCam": 247}},
       "parts": {"exh_a_s": "sultan-alien", "exh_c_s": "sultan-xflow"}
     },
 
@@ -42,7 +42,7 @@
       "set": {"idleRpm": 790, "redlineRpm": 5200, "limiterRpm": 5400,
               "soundTone": {"bright": 0.831, "intake": 0.461},
               "detail": {"airbox": 1.056, "mech": 0.223, "uneven": 0.885},
-              "acoustics": {"manifold": {"primary": [0.257, 33.2], "primaryLens": [0.223, 0.24, 0.274, 0.291, 0.308, 0.325, 0.24, 0.257]}, "exCam": 228, "inCam": 224}}
+              "acoustics": {"manifold": {"primary": [0.257, 36.0], "primaryLens": [0.223, 0.24, 0.274, 0.291, 0.308, 0.325, 0.24, 0.257]}, "exCam": 228, "inCam": 224}}
     },
 
     "primo": {
@@ -52,7 +52,7 @@
       "set": {"gears": [-2.4, 0, 2.71, 1.55, 1.0], "finalDrive": 3.2, "idleRpm": 740, "redlineRpm": 5100,
               "limiterRpm": 5300, "soundTone": {"bright": 0.957, "intake": 0.83},
               "detail": {"airbox": 0.99, "mech": 0.494, "uneven": 1.425},
-              "acoustics": {"manifold": {"primary": [0.375, 33.2], "primaryLens": [0.325, 0.35, 0.4, 0.425, 0.45, 0.475, 0.35, 0.375]}, "exCam": 223, "inCam": 219},
+              "acoustics": {"manifold": {"primary": [0.375, 36.0], "primaryLens": [0.325, 0.35, 0.4, 0.425, 0.45, 0.475, 0.35, 0.375]}, "exCam": 223, "inCam": 219},
               "voice": {"level": -7.9, "idleLevel": -2.5}}
     },
 
@@ -71,7 +71,7 @@
       "set": {"finalDrive": 4.6, "idleRpm": 710, "redlineRpm": 5450, "limiterRpm": 5650,
               "soundTone": {"bright": 0.944, "intake": 0.495},
               "detail": {"airbox": 0.599, "mech": 0.895, "uneven": 2.179},
-              "acoustics": {"manifold": {"primary": [0.747, 34.6], "primaryLens": [0.747, 0.787, 0.787, 0.747]}, "exCam": 253, "inCam": 249},
+              "acoustics": {"manifold": {"primary": [0.466, 34.6], "primaryLens": [0.424, 0.495, 0.509, 0.434]}, "exCam": 253, "inCam": 249},
               "voice": {"level": -6.9, "idleLevel": -4.5}}
     },
 
@@ -82,7 +82,7 @@
       "set": {"idleRpm": 720, "redlineRpm": 5500, "limiterRpm": 5700,
               "soundTone": {"bright": 1.006, "intake": 0.719},
               "detail": {"airbox": 0.848, "mech": 0.908, "uneven": 1.055},
-              "acoustics": {"manifold": {"primary": [0.495, 32.0], "primaryLens": [0.429, 0.462, 0.528, 0.561, 0.594, 0.628, 0.462, 0.495]}, "exCam": 235, "inCam": 232},
+              "acoustics": {"manifold": {"primary": [0.495, 39.6], "primaryLens": [0.429, 0.462, 0.528, 0.561, 0.594, 0.628, 0.462, 0.495]}, "exCam": 235, "inCam": 232},
               "voice": {"level": -1.9, "idleLevel": -4.0}}
     },
 
@@ -92,7 +92,7 @@
       "transmission": {"type": "driver", "style": "sporty", "upTime": 0.34},
       "set": {"idleRpm": 670, "redlineRpm": 5000, "limiterRpm": 5200, "soundTone": {"bright": 1.1, "intake": 0.264},
               "detail": {"airbox": 0.59, "mech": 1.121, "uneven": 1.554},
-              "acoustics": {"manifold": {"primary": [0.512, 34.6], "primaryLens": [0.512, 0.539, 0.539, 0.512]}, "exCam": 244, "inCam": 240}},
+              "acoustics": {"manifold": {"primary": [0.385, 34.6], "primaryLens": [0.351, 0.41, 0.422, 0.359]}, "exCam": 244, "inCam": 240}},
       "parts": {"exh_a_f": "waa-alien", "exh_c_f": "waa-xflow"}
     },
 
@@ -103,7 +103,7 @@
       "set": {"idleRpm": 760, "redlineRpm": 5700, "limiterRpm": 5850,
               "soundTone": {"bright": 1.053, "intake": 1.097},
               "detail": {"airbox": 0.708, "mech": 1.821, "uneven": 0.449},
-              "acoustics": {"manifold": {"primary": [0.453, 38.7], "primaryLens": [0.453, 0.477, 0.477, 0.453]}, "exCam": 251, "inCam": 248}},
+              "acoustics": {"manifold": {"primary": [0.426, 38.7], "primaryLens": [0.388, 0.453, 0.466, 0.397]}, "exCam": 251, "inCam": 248}},
       "parts": {"exh_a_st": "waa-alien", "exh_c_st": "waa-xflow"}
     },
 
@@ -125,7 +125,7 @@
       "transmission": {"type": "driver", "style": "sporty", "upTime": 0.32},
       "set": {"idleRpm": 660, "redlineRpm": 5550, "limiterRpm": 5750, "soundTone": {"bright": 0.88, "intake": 0.685},
               "detail": {"airbox": 1.731, "mech": 0.271, "uneven": 1.146},
-              "acoustics": {"manifold": {"primary": [0.273, 33.2], "primaryLens": [0.237, 0.255, 0.291, 0.31, 0.328, 0.346, 0.255, 0.273]}, "exCam": 232, "inCam": 228},
+              "acoustics": {"manifold": {"primary": [0.273, 36.0], "primaryLens": [0.237, 0.255, 0.291, 0.31, 0.328, 0.346, 0.255, 0.273]}, "exCam": 232, "inCam": 228},
               "voice": {"level": -11.2, "idleLevel": -4.9}}
     },
 
@@ -147,7 +147,7 @@
       "set": {"idleRpm": 690, "redlineRpm": 5450, "limiterRpm": 5650,
               "soundTone": {"bright": 1.025, "intake": 0.553},
               "detail": {"airbox": 0.789, "mech": 0.885, "uneven": 1.143},
-              "acoustics": {"manifold": {"primary": [0.625, 34.6], "primaryLens": [0.625, 0.658, 0.658, 0.625]}, "exCam": 251, "inCam": 247}},
+              "acoustics": {"manifold": {"primary": [0.426, 34.6], "primaryLens": [0.388, 0.453, 0.466, 0.397]}, "exCam": 251, "inCam": 247}},
       "parts": {"exh_a_j": "waa-alien", "exh_c_j": "waa-xflow"}
     },
 
@@ -159,7 +159,7 @@
       "set": {"idleRpm": 790, "redlineRpm": 5600, "limiterRpm": 5800,
               "soundTone": {"bright": 0.957, "intake": 0.588},
               "detail": {"airbox": 1.074, "mech": 0.487, "uneven": 0.901},
-              "acoustics": {"manifold": {"primary": [0.348, 33.2], "primaryLens": [0.302, 0.325, 0.371, 0.394, 0.417, 0.44, 0.325, 0.348]}, "exCam": 228, "inCam": 224}}
+              "acoustics": {"manifold": {"primary": [0.348, 36.0], "primaryLens": [0.302, 0.325, 0.371, 0.394, 0.417, 0.44, 0.325, 0.348]}, "exCam": 228, "inCam": 224}}
     },
 
     "alpha": {
@@ -169,7 +169,7 @@
       "set": {"idleRpm": 740, "redlineRpm": 5750, "limiterRpm": 5950,
               "soundTone": {"bright": 0.521, "intake": 1.659},
               "detail": {"airbox": 1.223, "mech": 0.337, "uneven": 0.913},
-              "acoustics": {"manifold": {"primary": [0.571, 34.5], "primaryLens": [0.553, 0.571, 0.589, 0.563, 0.579, 0.553, 0.571, 0.589]}, "exCam": 278, "inCam": 274}}
+              "acoustics": {"manifold": {"primary": [0.45, 34.5], "primaryLens": [0.361, 0.396, 0.465, 0.499, 0.516, 0.542, 0.387, 0.43]}, "exCam": 278, "inCam": 274}}
     },
 
     "cabbie": {
@@ -179,7 +179,7 @@
       "transmission": {"type": "converter", "style": "calm", "upTime": 0.66, "slip": 0.06},
       "set": {"idleRpm": 650, "redlineRpm": 3600, "limiterRpm": 3800, "soundTone": {"bright": 1.1, "intake": 0.089},
               "detail": {"airbox": 0.795, "mech": 0.742, "uneven": 1.889},
-              "acoustics": {"manifold": {"primary": [0.546, 34.5], "primaryLens": [0.462, 0.504, 0.63, 0.672, 0.714, 0.756, 0.525, 0.567]}, "exCam": 248, "inCam": 244}}
+              "acoustics": {"manifold": {"primary": [0.546, 42.0], "primaryLens": [0.462, 0.504, 0.63, 0.672, 0.714, 0.756, 0.525, 0.567]}, "exCam": 248, "inCam": 244}}
     },
 
     "manana": {
@@ -210,7 +210,7 @@
       "transmission": {"type": "driver", "style": "sporty", "upTime": 0.42, "blip": true},
       "set": {"idleRpm": 790, "redlineRpm": 5400, "limiterRpm": 5550, "soundTone": {"bright": 0.732, "intake": 1.2},
               "detail": {"airbox": 0.517, "mech": 1.844, "uneven": 1.333},
-              "acoustics": {"manifold": {"primary": [0.196, 32.0], "primaryLens": [0.169, 0.182, 0.209, 0.222, 0.235, 0.247, 0.182, 0.196]}, "exCam": 233, "inCam": 229},
+              "acoustics": {"manifold": {"primary": [0.196, 36.0], "primaryLens": [0.169, 0.182, 0.209, 0.222, 0.235, 0.247, 0.182, 0.196]}, "exCam": 233, "inCam": 229},
               "voice": {"level": -7.7, "idleLevel": -8.9}}
     },
 
@@ -222,7 +222,7 @@
       "set": {"gears": [-2.3, 0, 2.8, 1.55, 1.0, 0.7], "finalDrive": 3.45, "idleRpm": 730, "redlineRpm": 5150,
               "limiterRpm": 5300, "soundTone": {"bright": 0.511, "intake": 1.2},
               "detail": {"airbox": 0.397, "mech": 2.091, "uneven": 0.621},
-              "acoustics": {"manifold": {"primary": [0.245, 32.0], "primaryLens": [0.212, 0.228, 0.261, 0.277, 0.293, 0.309, 0.228, 0.245]}, "exCam": 226, "inCam": 222},
+              "acoustics": {"manifold": {"primary": [0.245, 36.0], "primaryLens": [0.212, 0.228, 0.261, 0.277, 0.293, 0.309, 0.228, 0.245]}, "exCam": 226, "inCam": 222},
               "voice": {"level": -7.8, "idleLevel": -9.0}}
     },
 
@@ -234,7 +234,7 @@
       "set": {"finalDrive": 3.55, "idleRpm": 600, "redlineRpm": 3550, "limiterRpm": 3750,
               "soundTone": {"bright": 0.792, "intake": 0.114},
               "detail": {"airbox": 1.042, "mech": 0.607, "uneven": 2.6},
-              "acoustics": {"manifold": {"primary": [0.53, 34.5], "primaryLens": [0.448, 0.489, 0.612, 0.652, 0.693, 0.734, 0.51, 0.55]}, "exCam": 262, "inCam": 258}}
+              "acoustics": {"manifold": {"primary": [0.53, 42.0], "primaryLens": [0.448, 0.489, 0.612, 0.652, 0.693, 0.734, 0.51, 0.55]}, "exCam": 262, "inCam": 258}}
     },
 
     "intruder": {
@@ -281,7 +281,7 @@
       "set": {"gears": [-2.4, 0, 2.71, 1.55, 1.0], "finalDrive": 3.08, "idleRpm": 590, "redlineRpm": 3550,
               "limiterRpm": 3750, "soundTone": {"bright": 0.996, "intake": 0.205},
               "detail": {"airbox": 1.104, "mech": 0.675, "uneven": 2.258},
-              "acoustics": {"manifold": {"primary": [0.565, 34.5], "primaryLens": [0.478, 0.521, 0.651, 0.695, 0.738, 0.782, 0.543, 0.586]}, "exCam": 251, "inCam": 247},
+              "acoustics": {"manifold": {"primary": [0.565, 42.0], "primaryLens": [0.478, 0.521, 0.651, 0.695, 0.738, 0.782, 0.543, 0.586]}, "exCam": 251, "inCam": 247},
               "voice": {"level": -10.2, "idleLevel": 0.3}}
     },
 
@@ -293,7 +293,7 @@
       "set": {"gears": [-2.3, 0, 2.8, 1.55, 1.0, 0.7], "finalDrive": 3.3, "idleRpm": 690, "redlineRpm": 5100,
               "limiterRpm": 5300, "soundTone": {"bright": 0.732, "intake": 1.2},
               "detail": {"airbox": 0.583, "mech": 2.285, "uneven": 0.737},
-              "acoustics": {"manifold": {"primary": [0.279, 32.0], "primaryLens": [0.241, 0.26, 0.298, 0.316, 0.334, 0.353, 0.26, 0.279]}, "exCam": 233, "inCam": 229}}
+              "acoustics": {"manifold": {"primary": [0.279, 36.0], "primaryLens": [0.241, 0.26, 0.298, 0.316, 0.334, 0.353, 0.26, 0.279]}, "exCam": 233, "inCam": 229}}
     },
 
     "merit": {
@@ -304,7 +304,7 @@
       "set": {"idleRpm": 730, "redlineRpm": 5700, "limiterRpm": 5900,
               "soundTone": {"bright": 0.913, "intake": 0.342},
               "detail": {"airbox": 1.088, "mech": 0.334, "uneven": 0.717},
-              "acoustics": {"manifold": {"primary": [0.316, 33.2], "primaryLens": [0.274, 0.295, 0.337, 0.358, 0.379, 0.4, 0.295, 0.316]}, "exCam": 220, "inCam": 216},
+              "acoustics": {"manifold": {"primary": [0.316, 36.0], "primaryLens": [0.274, 0.295, 0.337, 0.358, 0.379, 0.4, 0.295, 0.316]}, "exCam": 220, "inCam": 216},
               "voice": {"level": -7.2, "idleLevel": -2.0}}
     },
 
@@ -316,7 +316,7 @@
       "set": {"finalDrive": 3.43, "idleRpm": 780, "redlineRpm": 5550, "limiterRpm": 5750,
               "soundTone": {"bright": 0.94, "intake": 0.428},
               "detail": {"airbox": 1.337, "mech": 0.529, "uneven": 0.481},
-              "acoustics": {"manifold": {"primary": [0.297, 33.2], "primaryLens": [0.258, 0.277, 0.317, 0.337, 0.356, 0.376, 0.277, 0.297]}, "exCam": 223, "inCam": 219}}
+              "acoustics": {"manifold": {"primary": [0.297, 36.0], "primaryLens": [0.258, 0.277, 0.317, 0.337, 0.356, 0.376, 0.277, 0.297]}, "exCam": 223, "inCam": 219}}
     },
 
     "solair": {
@@ -327,7 +327,7 @@
       "set": {"gears": [-2.4, 0, 2.71, 1.55, 1.0], "finalDrive": 2.73, "idleRpm": 730, "redlineRpm": 5250,
               "limiterRpm": 5450, "soundTone": {"bright": 0.871, "intake": 1.105},
               "detail": {"airbox": 1.217, "mech": 0.238, "uneven": 0.859},
-              "acoustics": {"manifold": {"primary": [0.343, 33.2], "primaryLens": [0.298, 0.321, 0.366, 0.389, 0.412, 0.435, 0.321, 0.343]}, "exCam": 225, "inCam": 221}}
+              "acoustics": {"manifold": {"primary": [0.343, 36.0], "primaryLens": [0.298, 0.321, 0.366, 0.389, 0.412, 0.435, 0.321, 0.343]}, "exCam": 225, "inCam": 221}}
     },
 
     "copcarla": {
@@ -338,7 +338,7 @@
       "set": {"finalDrive": 3.55, "idleRpm": 850, "redlineRpm": 5650, "limiterRpm": 5800,
               "soundTone": {"bright": 0.732, "intake": 1.2},
               "detail": {"airbox": 0.61, "mech": 1.27, "uneven": 0.871},
-              "acoustics": {"manifold": {"primary": [0.249, 32.0], "primaryLens": [0.215, 0.232, 0.266, 0.282, 0.299, 0.315, 0.232, 0.249]}, "exCam": 231, "inCam": 228},
+              "acoustics": {"manifold": {"primary": [0.249, 36.0], "primaryLens": [0.215, 0.232, 0.266, 0.282, 0.299, 0.315, 0.232, 0.249]}, "exCam": 231, "inCam": 228},
               "voice": {"level": -6.1, "idleLevel": -7.8}}
     },
 
@@ -350,7 +350,7 @@
       "set": {"finalDrive": 3.55, "idleRpm": 820, "redlineRpm": 5650, "limiterRpm": 5800,
               "soundTone": {"bright": 0.67, "intake": 1.2},
               "detail": {"airbox": 0.521, "mech": 2.837, "uneven": 0.678},
-              "acoustics": {"manifold": {"primary": [0.253, 32.0], "primaryLens": [0.219, 0.235, 0.27, 0.286, 0.303, 0.32, 0.235, 0.253]}, "exCam": 243, "inCam": 239},
+              "acoustics": {"manifold": {"primary": [0.253, 36.0], "primaryLens": [0.219, 0.235, 0.27, 0.286, 0.303, 0.32, 0.235, 0.253]}, "exCam": 243, "inCam": 239},
               "voice": {"level": -6.1, "idleLevel": -7.8}}
     },
 
@@ -362,7 +362,7 @@
       "set": {"finalDrive": 3.45, "idleRpm": 750, "redlineRpm": 5650, "limiterRpm": 5800,
               "soundTone": {"bright": 0.597, "intake": 1.2},
               "detail": {"airbox": 0.693, "mech": 2.038, "uneven": 0.955},
-              "acoustics": {"manifold": {"primary": [0.23, 32.0], "primaryLens": [0.199, 0.214, 0.245, 0.26, 0.275, 0.29, 0.214, 0.23]}, "exCam": 242, "inCam": 238},
+              "acoustics": {"manifold": {"primary": [0.23, 36.0], "primaryLens": [0.199, 0.214, 0.245, 0.26, 0.275, 0.29, 0.214, 0.23]}, "exCam": 242, "inCam": 238},
               "voice": {"level": -5.9, "idleLevel": -7.6}}
     },
 
@@ -374,7 +374,7 @@
       "set": {"finalDrive": 3.08, "idleRpm": 790, "redlineRpm": 5300, "limiterRpm": 5450,
               "soundTone": {"bright": 0.732, "intake": 1.2},
               "detail": {"airbox": 0.613, "mech": 1.527, "uneven": 0.962},
-              "acoustics": {"manifold": {"primary": [0.326, 32.0], "primaryLens": [0.282, 0.304, 0.348, 0.369, 0.391, 0.412, 0.304, 0.326]}, "exCam": 246, "inCam": 241},
+              "acoustics": {"manifold": {"primary": [0.326, 36.0], "primaryLens": [0.282, 0.304, 0.348, 0.369, 0.391, 0.412, 0.304, 0.326]}, "exCam": 246, "inCam": 241},
               "voice": {"level": -6.3, "idleLevel": -8.0}}
     },
 
@@ -385,7 +385,7 @@
                        "slip": 0.05, "upLight": 0.28},
       "set": {"idleRpm": 760, "redlineRpm": 5400, "limiterRpm": 5550, "soundTone": {"bright": 0.732, "intake": 1.2},
               "detail": {"airbox": 0.9, "mech": 2.256, "uneven": 0.722},
-              "acoustics": {"manifold": {"primary": [0.278, 32.0], "primaryLens": [0.24, 0.258, 0.296, 0.314, 0.333, 0.351, 0.258, 0.278]}, "exCam": 240, "inCam": 236},
+              "acoustics": {"manifold": {"primary": [0.278, 36.0], "primaryLens": [0.24, 0.258, 0.296, 0.314, 0.333, 0.351, 0.258, 0.278]}, "exCam": 240, "inCam": 236},
               "voice": {"level": -7.5, "idleLevel": -8.8}}
     },
 
@@ -396,7 +396,7 @@
       "set": {"gears": [-2.08, 0, 2.48, 1.48, 1.0], "finalDrive": 2.73, "idleRpm": 650, "redlineRpm": 4800,
               "limiterRpm": 5000, "soundTone": {"bright": 0.735, "intake": 0.346},
               "detail": {"airbox": 1.12, "mech": 0.357, "uneven": 1.261},
-              "acoustics": {"manifold": {"primary": [0.393, 33.6], "primaryLens": [0.333, 0.363, 0.453, 0.484, 0.514, 0.544, 0.378, 0.408]}, "exCam": 253, "inCam": 249}}
+              "acoustics": {"manifold": {"primary": [0.393, 42.0], "primaryLens": [0.333, 0.363, 0.453, 0.484, 0.514, 0.544, 0.378, 0.408]}, "exCam": 253, "inCam": 249}}
     },
 
     "glenshit": {
@@ -406,7 +406,7 @@
       "set": {"gears": [-2.08, 0, 2.48, 1.48, 1.0], "finalDrive": 2.73, "idleRpm": 650, "redlineRpm": 4950,
               "limiterRpm": 5150, "soundTone": {"bright": 1.093, "intake": 0.39},
               "detail": {"airbox": 0.961, "mech": 0.516, "uneven": 0.787},
-              "acoustics": {"manifold": {"primary": [0.356, 33.6], "primaryLens": [0.301, 0.329, 0.411, 0.438, 0.465, 0.492, 0.342, 0.369]}, "exCam": 246, "inCam": 242},
+              "acoustics": {"manifold": {"primary": [0.356, 42.0], "primaryLens": [0.301, 0.329, 0.411, 0.438, 0.465, 0.492, 0.342, 0.369]}, "exCam": 246, "inCam": 242},
               "voice": {"level": -10.3, "idleLevel": -0.7}}
     },
 
@@ -417,7 +417,7 @@
       "set": {"gears": [-2.08, 0, 2.48, 1.48, 1.0], "finalDrive": 2.73, "idleRpm": 610, "redlineRpm": 4500,
               "limiterRpm": 4700, "soundTone": {"bright": 0.709, "intake": 0.379},
               "detail": {"airbox": 1.17, "mech": 0.329, "uneven": 0.852},
-              "acoustics": {"manifold": {"primary": [0.47, 33.6], "primaryLens": [0.398, 0.434, 0.542, 0.578, 0.614, 0.65, 0.451, 0.487]}, "exCam": 242, "inCam": 238}}
+              "acoustics": {"manifold": {"primary": [0.47, 42.0], "primaryLens": [0.398, 0.434, 0.542, 0.578, 0.614, 0.65, 0.451, 0.487]}, "exCam": 242, "inCam": 238}}
     },
 
     "tornado": {
@@ -427,7 +427,7 @@
       "set": {"gears": [-2.08, 0, 2.48, 1.48, 1.0], "finalDrive": 3.08, "idleRpm": 600, "redlineRpm": 5000,
               "limiterRpm": 5200, "soundTone": {"bright": 1.02, "intake": 0.437},
               "detail": {"airbox": 1.289, "mech": 0.39, "uneven": 0.707},
-              "acoustics": {"manifold": {"primary": [0.43, 33.6], "primaryLens": [0.364, 0.397, 0.496, 0.529, 0.562, 0.595, 0.413, 0.446]}, "exCam": 252, "inCam": 248}},
+              "acoustics": {"manifold": {"primary": [0.43, 42.0], "primaryLens": [0.364, 0.397, 0.496, 0.529, 0.562, 0.595, 0.413, 0.446]}, "exCam": 252, "inCam": 248}},
       "parts": {"exh_lr_t1": "loco-low-1", "exh_lr_t2": "loco-low-2"}
     },
 
@@ -438,7 +438,7 @@
       "set": {"gears": [-2.08, 0, 2.48, 1.48, 1.0], "finalDrive": 3.23, "idleRpm": 500, "redlineRpm": 3100,
               "limiterRpm": 3300, "soundTone": {"bright": 0.996, "intake": 0.413},
               "detail": {"airbox": 0.984, "mech": 0.702, "uneven": 2.254},
-              "acoustics": {"manifold": {"primary": [0.374, 33.6], "primaryLens": [0.317, 0.345, 0.431, 0.46, 0.489, 0.517, 0.36, 0.388]}, "exCam": 244, "inCam": 240}}
+              "acoustics": {"manifold": {"primary": [0.374, 42.0], "primaryLens": [0.317, 0.345, 0.431, 0.46, 0.489, 0.517, 0.36, 0.388]}, "exCam": 244, "inCam": 240}}
     },
 
     "remingtn": {
@@ -448,7 +448,7 @@
       "set": {"gears": [-2.08, 0, 2.48, 1.48, 1.0], "finalDrive": 3.08, "idleRpm": 560, "redlineRpm": 3250,
               "limiterRpm": 3450, "soundTone": {"bright": 0.935, "intake": 0.257},
               "detail": {"airbox": 1.666, "mech": 0.571, "uneven": 1.714},
-              "acoustics": {"manifold": {"primary": [0.423, 33.6], "primaryLens": [0.359, 0.391, 0.488, 0.521, 0.553, 0.586, 0.407, 0.44]}, "exCam": 248, "inCam": 244},
+              "acoustics": {"manifold": {"primary": [0.423, 42.0], "primaryLens": [0.359, 0.391, 0.488, 0.521, 0.553, 0.586, 0.407, 0.44]}, "exCam": 248, "inCam": 244},
               "voice": {"level": -0.2, "idleLevel": 0.4}},
       "parts": {"exh_lr_rem1": "loco-low-1", "exh_lr_rem2": "loco-low-2"}
     },
@@ -461,7 +461,7 @@
       "set": {"gears": [-2.08, 0, 2.48, 1.48, 1.0], "finalDrive": 2.93, "idleRpm": 550, "redlineRpm": 3150,
               "limiterRpm": 3350, "soundTone": {"bright": 1.1, "intake": 0.556},
               "detail": {"airbox": 1.282, "mech": 0.565, "uneven": 2.256},
-              "acoustics": {"manifold": {"primary": [0.319, 33.6], "primaryLens": [0.27, 0.294, 0.367, 0.392, 0.416, 0.441, 0.306, 0.331]}, "exCam": 244, "inCam": 240},
+              "acoustics": {"manifold": {"primary": [0.319, 42.0], "primaryLens": [0.27, 0.294, 0.367, 0.392, 0.416, 0.441, 0.306, 0.331]}, "exCam": 244, "inCam": 240},
               "voice": {"full": [8.0, -8.0, -6.5, -4.5, 6.3, -0.6, 0.2]}},
       "parts": {"exh_lr_br1": "loco-low-1", "exh_lr_br2": "loco-low-2"}
     },
@@ -473,7 +473,7 @@
       "transmission": {"type": "converter", "style": "calm", "upTime": 0.64, "slip": 0.06},
       "set": {"idleRpm": 700, "redlineRpm": 5350, "limiterRpm": 5550, "soundTone": {"bright": 1.1, "intake": 0.581},
               "detail": {"airbox": 0.795, "mech": 1.135, "uneven": 1.942},
-              "acoustics": {"manifold": {"primary": [0.301, 32.0], "primaryLens": [0.261, 0.281, 0.322, 0.342, 0.362, 0.382, 0.281, 0.301]}, "exCam": 230, "inCam": 227},
+              "acoustics": {"manifold": {"primary": [0.301, 39.6], "primaryLens": [0.261, 0.281, 0.322, 0.342, 0.362, 0.382, 0.281, 0.301]}, "exCam": 230, "inCam": 227},
               "voice": {"full": [-8.0, -3.8, 3.4, -2.6, 4.7, 0.7, 0.2]}}
     },
 
@@ -485,7 +485,7 @@
       "set": {"finalDrive": 3.08, "idleRpm": 770, "redlineRpm": 5000, "limiterRpm": 5200,
               "soundTone": {"bright": 1.1, "intake": 0.669},
               "detail": {"airbox": 0.933, "mech": 0.699, "uneven": 0.841},
-              "acoustics": {"manifold": {"primary": [0.473, 32.0], "primaryLens": [0.41, 0.441, 0.504, 0.536, 0.568, 0.599, 0.441, 0.473]}, "exCam": 234, "inCam": 231},
+              "acoustics": {"manifold": {"primary": [0.473, 39.6], "primaryLens": [0.41, 0.441, 0.504, 0.536, 0.568, 0.599, 0.441, 0.473]}, "exCam": 234, "inCam": 231},
               "voice": {"level": -6.9, "idleLevel": -7.5, "full": [-8.0, -3.8, 3.4, -3.4, 2.8, -1.6, -2.1]}}
     },
 
@@ -497,7 +497,7 @@
       "set": {"finalDrive": 3.08, "idleRpm": 680, "redlineRpm": 5150, "limiterRpm": 5350,
               "soundTone": {"bright": 0.931, "intake": 0.746},
               "detail": {"airbox": 1.252, "mech": 1.03, "uneven": 1.469},
-              "acoustics": {"manifold": {"primary": [0.367, 32.0], "primaryLens": [0.318, 0.342, 0.391, 0.416, 0.44, 0.465, 0.342, 0.367]}, "exCam": 234, "inCam": 231},
+              "acoustics": {"manifold": {"primary": [0.367, 39.6], "primaryLens": [0.318, 0.342, 0.391, 0.416, 0.44, 0.465, 0.342, 0.367]}, "exCam": 234, "inCam": 231},
               "voice": {"level": -3.8, "idleLevel": -5.4, "full": [-8.0, -3.8, 3.4, -3.6, 2.5, -1.9, -2.4]}}
     },
 
@@ -508,7 +508,7 @@
       "set": {"idleRpm": 610, "redlineRpm": 3150, "limiterRpm": 3350,
               "soundTone": {"bright": 1.003, "intake": 0.388},
               "detail": {"airbox": 0.899, "mech": 0.797, "uneven": 1.495},
-              "acoustics": {"manifold": {"primary": [0.381, 33.6], "primaryLens": [0.323, 0.353, 0.44, 0.47, 0.499, 0.529, 0.367, 0.396]}, "exCam": 252, "inCam": 248}}
+              "acoustics": {"manifold": {"primary": [0.381, 42.0], "primaryLens": [0.323, 0.353, 0.44, 0.47, 0.499, 0.529, 0.367, 0.396]}, "exCam": 252, "inCam": 248}}
     },
 
     "regina": {
@@ -518,7 +518,7 @@
       "set": {"gears": [-2.08, 0, 2.48, 1.48, 1.0], "finalDrive": 2.73, "idleRpm": 640, "redlineRpm": 3050,
               "limiterRpm": 3250, "soundTone": {"bright": 0.968, "intake": 0.541},
               "detail": {"airbox": 0.884, "mech": 0.459, "uneven": 2.04},
-              "acoustics": {"manifold": {"primary": [0.501, 33.6], "primaryLens": [0.425, 0.464, 0.578, 0.617, 0.656, 0.695, 0.482, 0.521]}, "exCam": 253, "inCam": 249}}
+              "acoustics": {"manifold": {"primary": [0.501, 42.0], "primaryLens": [0.425, 0.464, 0.578, 0.617, 0.656, 0.695, 0.482, 0.521]}, "exCam": 253, "inCam": 249}}
     },
 
     "romero": {
@@ -528,7 +528,7 @@
       "set": {"finalDrive": 3.08, "idleRpm": 560, "redlineRpm": 3000, "limiterRpm": 3200,
               "soundTone": {"bright": 1.051, "intake": 0.239},
               "detail": {"airbox": 0.563, "mech": 0.36, "uneven": 2.59},
-              "acoustics": {"manifold": {"primary": [0.313, 33.6], "primaryLens": [0.266, 0.29, 0.361, 0.386, 0.41, 0.434, 0.301, 0.326]}, "exCam": 254, "inCam": 250}}
+              "acoustics": {"manifold": {"primary": [0.313, 42.0], "primaryLens": [0.266, 0.29, 0.361, 0.386, 0.41, 0.434, 0.301, 0.326]}, "exCam": 254, "inCam": 250}}
     },
 
     "virgo": {
@@ -538,7 +538,7 @@
       "set": {"gears": [-2.08, 0, 2.48, 1.48, 1.0], "finalDrive": 2.93, "idleRpm": 650, "redlineRpm": 3200,
               "limiterRpm": 3400, "soundTone": {"bright": 1.056, "intake": 0.448},
               "detail": {"airbox": 0.535, "mech": 0.535, "uneven": 1.973},
-              "acoustics": {"manifold": {"primary": [0.41, 33.6], "primaryLens": [0.348, 0.379, 0.473, 0.505, 0.537, 0.568, 0.394, 0.426]}, "exCam": 252, "inCam": 248}}
+              "acoustics": {"manifold": {"primary": [0.41, 42.0], "primaryLens": [0.348, 0.379, 0.473, 0.505, 0.537, 0.568, 0.394, 0.426]}, "exCam": 252, "inCam": 248}}
     },
 
     "washing": {
@@ -549,7 +549,7 @@
       "set": {"idleRpm": 630, "redlineRpm": 3400, "limiterRpm": 3600,
               "soundTone": {"bright": 0.992, "intake": 0.462},
               "detail": {"airbox": 0.727, "mech": 0.541, "uneven": 2.429},
-              "acoustics": {"manifold": {"primary": [0.42, 33.6], "primaryLens": [0.356, 0.389, 0.485, 0.518, 0.55, 0.583, 0.405, 0.437]}, "exCam": 262, "inCam": 258}}
+              "acoustics": {"manifold": {"primary": [0.42, 42.0], "primaryLens": [0.356, 0.389, 0.485, 0.518, 0.55, 0.583, 0.405, 0.437]}, "exCam": 262, "inCam": 258}}
     },
 
     "elegant": {
@@ -558,7 +558,7 @@
       "transmission": {"type": "converter", "style": "calm", "lockup": 4, "upTime": 0.58, "slip": 0.05},
       "set": {"idleRpm": 720, "redlineRpm": 5350, "limiterRpm": 5500, "soundTone": {"bright": 0.622, "intake": 1.2},
               "detail": {"airbox": 0.593, "mech": 1.316, "uneven": 0.521},
-              "acoustics": {"manifold": {"primary": [0.206, 32.0], "primaryLens": [0.178, 0.191, 0.219, 0.233, 0.246, 0.26, 0.191, 0.206]}, "exCam": 237, "inCam": 233}}
+              "acoustics": {"manifold": {"primary": [0.206, 36.0], "primaryLens": [0.178, 0.191, 0.219, 0.233, 0.246, 0.26, 0.191, 0.206]}, "exCam": 237, "inCam": 233}}
     },
 
     "stretch": {
@@ -568,7 +568,7 @@
       "transmission": {"type": "converter", "style": "calm", "lockup": 4, "upTime": 0.65, "slip": 0.05},
       "set": {"idleRpm": 660, "redlineRpm": 4950, "limiterRpm": 5100, "soundTone": {"bright": 0.594, "intake": 1.2},
               "detail": {"airbox": 0.466, "mech": 1.683, "uneven": 0.752},
-              "acoustics": {"manifold": {"primary": [0.209, 32.0], "primaryLens": [0.181, 0.195, 0.223, 0.237, 0.251, 0.264, 0.195, 0.209]}, "exCam": 237, "inCam": 233},
+              "acoustics": {"manifold": {"primary": [0.209, 36.0], "primaryLens": [0.181, 0.195, 0.223, 0.237, 0.251, 0.264, 0.195, 0.209]}, "exCam": 237, "inCam": 233},
               "voice": {"level": -4.5, "idleLevel": -6.7}}
     },
 
@@ -579,7 +579,7 @@
       "set": {"gears": [-2.08, 0, 2.48, 1.48, 1.0], "finalDrive": 3.23, "idleRpm": 650, "redlineRpm": 3300,
               "limiterRpm": 3500, "soundTone": {"bright": 0.862, "intake": 0.839},
               "detail": {"airbox": 0.481, "mech": 0.35, "uneven": 0.698},
-              "acoustics": {"manifold": {"primary": [0.923, 38.4], "primaryLens": [0.923, 0.946, 0.9, 0.934, 0.911, 0.957, 0.923, 0.9]}, "exCam": 255, "inCam": 251}}
+              "acoustics": {"manifold": {"primary": [0.594, 38.4], "primaryLens": [0.443, 0.532, 0.667, 0.786, 0.478, 0.815, 0.626, 0.408]}, "exCam": 255, "inCam": 251}}
     },
 
     "stallion": {
@@ -589,8 +589,8 @@
       "transmission": {"type": "driver", "style": "normal", "upTime": 0.55},
       "set": {"idleRpm": 650, "redlineRpm": 3150, "limiterRpm": 3350,
               "soundTone": {"bright": 0.965, "intake": 0.725},
-              "detail": {"airbox": 0.698, "mech": 0.301, "uneven": 0.84},
-              "acoustics": {"manifold": {"primary": [1.155, 38.4], "primaryLens": [1.155, 1.183, 1.126, 1.169, 1.14, 1.198, 1.155, 1.126]}, "exCam": 269, "inCam": 265},
+              "detail": {"airbox": 0.698, "mech": 0.301, "uneven": 0.84, "exhaust": 4, "intake": 0.7},
+              "acoustics": {"manifold": {"primary": [0.665, 38.4], "primaryLens": [0.496, 0.595, 0.747, 0.879, 0.535, 0.912, 0.7, 0.456]}, "exCam": 269, "inCam": 265},
               "voice": {"level": -8.9, "idleLevel": -0.9}}
     },
 
@@ -601,7 +601,7 @@
       "set": {"idleRpm": 610, "redlineRpm": 3350, "limiterRpm": 3550,
               "soundTone": {"bright": 0.701, "intake": 0.748},
               "detail": {"airbox": 0.706, "mech": 0.532, "uneven": 1.059},
-              "acoustics": {"manifold": {"primary": [1.221, 38.4], "primaryLens": [1.221, 1.252, 1.191, 1.236, 1.206, 1.267, 1.221, 1.191]}, "exCam": 275, "inCam": 270}}
+              "acoustics": {"manifold": {"primary": [0.684, 38.4], "primaryLens": [0.51, 0.612, 0.768, 0.904, 0.55, 0.938, 0.72, 0.469]}, "exCam": 275, "inCam": 270}}
     },
 
     "buccanee": {
@@ -611,7 +611,7 @@
       "set": {"finalDrive": 3.55, "idleRpm": 660, "redlineRpm": 3550, "limiterRpm": 3750,
               "soundTone": {"bright": 0.937, "intake": 0.713},
               "detail": {"airbox": 0.445, "mech": 0.464, "uneven": 0.587},
-              "acoustics": {"manifold": {"primary": [1.352, 38.4], "primaryLens": [1.352, 1.385, 1.318, 1.369, 1.335, 1.402, 1.352, 1.318]}, "exCam": 271, "inCam": 267}}
+              "acoustics": {"manifold": {"primary": [0.719, 38.4], "primaryLens": [0.536, 0.643, 0.808, 0.951, 0.579, 0.987, 0.758, 0.493]}, "exCam": 271, "inCam": 267}}
     },
 
     "blade": {
@@ -621,8 +621,8 @@
       "transmission": {"type": "converter", "style": "normal", "upTime": 0.45, "slip": 0.05},
       "set": {"gears": [-2.08, 0, 2.48, 1.48, 1.0], "finalDrive": 3.23, "idleRpm": 730, "redlineRpm": 3350,
               "limiterRpm": 3550, "soundTone": {"bright": 0.949, "intake": 1.0},
-              "detail": {"airbox": 0.606, "mech": 0.353, "uneven": 0.84},
-              "acoustics": {"manifold": {"primary": [1.268, 38.4], "primaryLens": [1.268, 1.3, 1.237, 1.284, 1.253, 1.316, 1.268, 1.237]}, "exCam": 267, "inCam": 263},
+              "detail": {"airbox": 0.606, "mech": 0.353, "uneven": 0.84, "exhaust": 4, "intake": 0.7},
+              "acoustics": {"manifold": {"primary": [0.697, 38.4], "primaryLens": [0.519, 0.623, 0.783, 0.921, 0.561, 0.956, 0.734, 0.478]}, "exCam": 267, "inCam": 263},
               "voice": {"level": -9.7, "idleLevel": -1.4}},
       "parts": {"exh_lr_bl1": "loco-low-1", "exh_lr_bl2": "loco-low-2"}
     },
@@ -634,7 +634,7 @@
       "set": {"idleRpm": 640, "redlineRpm": 3300, "limiterRpm": 3500,
               "soundTone": {"bright": 0.819, "intake": 1.076},
               "detail": {"airbox": 0.87, "mech": 0.547, "uneven": 1.764},
-              "acoustics": {"manifold": {"primary": [1.1, 38.4], "primaryLens": [1.1, 1.127, 1.072, 1.113, 1.086, 1.141, 1.1, 1.072]}, "exCam": 267, "inCam": 263}}
+              "acoustics": {"manifold": {"primary": [0.649, 38.4], "primaryLens": [0.484, 0.58, 0.729, 0.858, 0.522, 0.89, 0.683, 0.445]}, "exCam": 267, "inCam": 263}}
     },
 
     "savanna": {
@@ -653,7 +653,7 @@
       "set": {"gears": [-2.08, 0, 2.48, 1.48, 1.0], "finalDrive": 3.08, "idleRpm": 630, "redlineRpm": 3150,
               "limiterRpm": 3350, "soundTone": {"bright": 0.975, "intake": 0.31},
               "detail": {"airbox": 0.808, "mech": 0.56, "uneven": 1.589},
-              "acoustics": {"manifold": {"primary": [0.352, 33.6], "primaryLens": [0.298, 0.326, 0.406, 0.433, 0.461, 0.488, 0.339, 0.366]}, "exCam": 254, "inCam": 250}}
+              "acoustics": {"manifold": {"primary": [0.352, 42.0], "primaryLens": [0.298, 0.326, 0.406, 0.433, 0.461, 0.488, 0.339, 0.366]}, "exCam": 254, "inCam": 250}}
     },
 
     "hustler": {
@@ -663,7 +663,7 @@
       "set": {"gears": [-2.6, 0, 2.5, 1.5, 1.0], "finalDrive": 3.73, "idleRpm": 740, "redlineRpm": 4700,
               "limiterRpm": 4900, "soundTone": {"bright": 0.552, "intake": 0.674},
               "detail": {"airbox": 1.167, "mech": 0.784, "uneven": 0.842},
-              "acoustics": {"manifold": {"primary": [0.773, 59.4], "primaryLens": [0.773, 0.793, 0.754, 0.783, 0.764, 0.802, 0.773, 0.754]}, "exCam": 258, "inCam": 254},
+              "acoustics": {"manifold": {"primary": [0.78, 59.4], "primaryLens": [0.665, 0.742, 0.85, 0.912, 0.711, 0.896, 0.788, 0.68]}, "exCam": 258, "inCam": 254},
               "voice": {"level": -3.7, "idleLevel": -8.7, "full": [-1.9, -5.7, -3.1, 1.0, 0.6, -2.7, -2.5]}}
     },
 
@@ -675,7 +675,7 @@
       "set": {"gears": [-2.08, 0, 2.48, 1.48, 1.0], "finalDrive": 3.42, "idleRpm": 760, "redlineRpm": 5050,
               "limiterRpm": 5250, "soundTone": {"bright": 0.638, "intake": 1.746},
               "detail": {"airbox": 0.975, "mech": 1.346, "uneven": 0.726},
-              "acoustics": {"manifold": {"primary": [0.744, 59.4], "primaryLens": [0.744, 0.764, 0.726, 0.754, 0.736, 0.772, 0.744, 0.726]}, "exCam": 267, "inCam": 263}},
+              "acoustics": {"manifold": {"primary": [0.766, 59.4], "primaryLens": [0.652, 0.728, 0.834, 0.895, 0.698, 0.88, 0.773, 0.667]}, "exCam": 267, "inCam": 263}},
       "parts": {"exh_lr_slv1": "loco-low-1", "exh_lr_slv2": "loco-low-2"}
     },
 
@@ -695,7 +695,7 @@
       "transmission": {"type": "driver", "style": "normal", "upTime": 0.55},
       "set": {"idleRpm": 700, "redlineRpm": 4100, "limiterRpm": 4300, "soundTone": {"bright": 1.1, "intake": 0.925},
               "detail": {"airbox": 0.836, "mech": 1.887, "uneven": 0.69},
-              "acoustics": {"manifold": {"primary": [0.524, 47.9], "primaryLens": [0.524, 0.537, 0.511, 0.531, 0.517, 0.543, 0.524, 0.511]}, "exCam": 282, "inCam": 278}}
+              "acoustics": {"manifold": {"primary": [0.418, 47.9], "primaryLens": [0.356, 0.398, 0.456, 0.489, 0.381, 0.481, 0.423, 0.365]}, "exCam": 282, "inCam": 278}}
     },
 
     "monster": {
@@ -705,7 +705,7 @@
       "set": {"gears": [-1.8, 0, 1.82, 1.0], "wheelRadius": 0.8, "idleRpm": 710, "redlineRpm": 3900,
               "limiterRpm": 4100, "soundTone": {"bright": 0.802, "intake": 1.017},
               "detail": {"airbox": 1.252, "mech": 1.133, "uneven": 0.959},
-              "acoustics": {"manifold": {"primary": [0.866, 47.9], "primaryLens": [0.866, 0.888, 0.845, 0.878, 0.856, 0.899, 0.866, 0.845]}, "exCam": 269, "inCam": 265},
+              "acoustics": {"manifold": {"primary": [0.538, 47.9], "primaryLens": [0.458, 0.511, 0.586, 0.629, 0.49, 0.618, 0.543, 0.469]}, "exCam": 269, "inCam": 265},
               "voice": {"level": -1.1, "idleLevel": -5.7}}
     },
 
@@ -716,7 +716,7 @@
       "set": {"gears": [-1.8, 0, 1.82, 1.0], "wheelRadius": 0.8, "idleRpm": 740, "redlineRpm": 4100,
               "limiterRpm": 4300, "soundTone": {"bright": 0.831, "intake": 0.547},
               "detail": {"airbox": 0.716, "mech": 1.562, "uneven": 0.579},
-              "acoustics": {"manifold": {"primary": [0.928, 47.9], "primaryLens": [0.928, 0.952, 0.906, 0.941, 0.917, 0.963, 0.928, 0.906]}, "exCam": 272, "inCam": 268}}
+              "acoustics": {"manifold": {"primary": [0.557, 47.9], "primaryLens": [0.474, 0.529, 0.607, 0.651, 0.507, 0.64, 0.563, 0.485]}, "exCam": 272, "inCam": 268}}
     },
 
     "monsterb": {
@@ -726,7 +726,7 @@
       "set": {"gears": [-1.8, 0, 1.82, 1.0], "wheelRadius": 0.8, "idleRpm": 650, "redlineRpm": 3850,
               "limiterRpm": 4050, "soundTone": {"bright": 1.1, "intake": 0.38},
               "detail": {"airbox": 1.191, "mech": 1.436, "uneven": 1.074},
-              "acoustics": {"manifold": {"primary": [0.745, 47.9], "primaryLens": [0.745, 0.764, 0.727, 0.755, 0.736, 0.773, 0.745, 0.727]}, "exCam": 276, "inCam": 272},
+              "acoustics": {"manifold": {"primary": [0.499, 47.9], "primaryLens": [0.425, 0.474, 0.543, 0.583, 0.455, 0.573, 0.504, 0.435]}, "exCam": 276, "inCam": 272},
               "voice": {"full": [8.0, -5.5, -8.0, 3.0, 0.2, -7.2, -1.2]}}
     },
 
@@ -737,7 +737,7 @@
       "set": {"idleRpm": 840, "redlineRpm": 5750, "limiterRpm": 5950,
               "soundTone": {"bright": 0.397, "intake": 1.393},
               "detail": {"airbox": 0.985, "mech": 0.284, "uneven": 0.691},
-              "acoustics": {"manifold": {"primary": [0.522, 34.5], "primaryLens": [0.506, 0.522, 0.539, 0.515, 0.53, 0.506, 0.522, 0.539]}, "exCam": 288, "inCam": 284},
+              "acoustics": {"manifold": {"primary": [0.43, 34.5], "primaryLens": [0.346, 0.379, 0.444, 0.477, 0.494, 0.519, 0.37, 0.412]}, "exCam": 288, "inCam": 284},
               "voice": {"level": -4.6, "idleLevel": -4.9}}
     },
 
@@ -748,7 +748,7 @@
       "set": {"idleRpm": 840, "redlineRpm": 4950, "limiterRpm": 5150,
               "soundTone": {"bright": 1.028, "intake": 0.718},
               "detail": {"airbox": 2.827, "mech": 0.411, "uneven": 1.374},
-              "acoustics": {"manifold": {"primary": [0.627, 36.2], "primaryLens": [0.627, 0.661, 0.661, 0.627]}, "exCam": 263, "inCam": 258}}
+              "acoustics": {"manifold": {"primary": [0.501, 36.2], "primaryLens": [0.457, 0.533, 0.548, 0.467]}, "exCam": 263, "inCam": 258}}
     },
 
     "feltzer": {
@@ -760,7 +760,7 @@
       "set": {"idleRpm": 750, "redlineRpm": 5400, "limiterRpm": 5600,
               "soundTone": {"bright": 1.018, "intake": 1.339},
               "detail": {"airbox": 1.112, "mech": 0.854, "uneven": 1.115},
-              "acoustics": {"manifold": {"primary": [0.366, 32.0], "primaryLens": [0.317, 0.342, 0.391, 0.415, 0.44, 0.464, 0.342, 0.366]}, "exCam": 237, "inCam": 234},
+              "acoustics": {"manifold": {"primary": [0.366, 39.6], "primaryLens": [0.317, 0.342, 0.391, 0.415, 0.44, 0.464, 0.342, 0.366]}, "exCam": 237, "inCam": 234},
               "voice": {"level": -0.4, "idleLevel": -3.0}}
     },
 
@@ -772,7 +772,7 @@
       "set": {"idleRpm": 740, "redlineRpm": 6000, "limiterRpm": 6200,
               "soundTone": {"bright": 0.556, "intake": 1.859},
               "detail": {"airbox": 1.116, "mech": 0.213, "uneven": 1.344},
-              "acoustics": {"manifold": {"primary": [0.534, 34.5], "primaryLens": [0.518, 0.534, 0.551, 0.527, 0.542, 0.518, 0.534, 0.551]}, "exCam": 284, "inCam": 280},
+              "acoustics": {"manifold": {"primary": [0.435, 34.5], "primaryLens": [0.35, 0.383, 0.45, 0.483, 0.5, 0.524, 0.375, 0.416]}, "exCam": 284, "inCam": 280},
               "voice": {"level": -4.2, "idleLevel": -4.6}}
     },
 
@@ -783,7 +783,7 @@
       "transmission": {"type": "driver", "style": "sporty", "upTime": 0.32},
       "set": {"idleRpm": 790, "redlineRpm": 5900, "limiterRpm": 6100, "soundTone": {"bright": 0.49, "intake": 4.035},
               "detail": {"airbox": 0.881, "mech": 0.218, "uneven": 0.771},
-              "acoustics": {"manifold": {"primary": [0.606, 34.5], "primaryLens": [0.587, 0.606, 0.625, 0.597, 0.614, 0.587, 0.606, 0.625]}, "exCam": 292, "inCam": 288},
+              "acoustics": {"manifold": {"primary": [0.463, 34.5], "primaryLens": [0.372, 0.408, 0.479, 0.514, 0.532, 0.558, 0.399, 0.443]}, "exCam": 292, "inCam": 288},
               "voice": {"level": -4.2, "idleLevel": -4.6}}
     },
 
@@ -793,7 +793,7 @@
       "transmission": {"type": "driver", "style": "sporty", "upTime": 0.29},
       "set": {"idleRpm": 700, "redlineRpm": 4800, "limiterRpm": 5000, "soundTone": {"bright": 0.66, "intake": 2.019},
               "detail": {"airbox": 1.257, "mech": 0.454, "uneven": 1.647},
-              "acoustics": {"manifold": {"primary": [0.949, 33.6], "primaryLens": [0.919, 0.949, 0.978, 0.935, 0.962, 0.919, 0.949, 0.978]}, "exCam": 277, "inCam": 273},
+              "acoustics": {"manifold": {"primary": [0.82, 33.6], "primaryLens": [0.699, 0.78, 0.894, 0.959, 0.747, 0.942, 0.829, 0.715]}, "exCam": 277, "inCam": 273},
               "voice": {"level": -6.9, "idleLevel": -1.8}}
     },
 
@@ -862,7 +862,7 @@
       "set": {"gears": [-2.4, 0, 2.71, 1.55, 1.0], "idleRpm": 580, "redlineRpm": 3850, "limiterRpm": 4050,
               "soundTone": {"bright": 1.1, "intake": 0.083},
               "detail": {"airbox": 1.219, "mech": 0.374, "uneven": 2.513},
-              "acoustics": {"manifold": {"primary": [0.482, 34.5], "primaryLens": [0.408, 0.445, 0.556, 0.593, 0.63, 0.667, 0.463, 0.5]}, "exCam": 251, "inCam": 247}}
+              "acoustics": {"manifold": {"primary": [0.482, 42.0], "primaryLens": [0.408, 0.445, 0.556, 0.593, 0.63, 0.667, 0.463, 0.5]}, "exCam": 251, "inCam": 247}}
     },
 
     "burrito": {
@@ -882,7 +882,7 @@
       "set": {"idleRpm": 940, "redlineRpm": 7600, "limiterRpm": 7800,
               "soundTone": {"bright": 0.658, "intake": 0.906},
               "detail": {"airbox": 1.338, "mech": 1.245, "uneven": 0.827},
-              "acoustics": {"manifold": {"primary": [0.666, 36.1], "primaryLens": [0.675, 0.657, 0.666, 0.684, 0.657, 0.675]}, "exCam": 296, "inCam": 292}}
+              "acoustics": {"manifold": {"primary": [0.428, 36.1], "primaryLens": [0.34, 0.476, 0.374, 0.51, 0.396, 0.468]}, "exCam": 296, "inCam": 292}}
     },
 
     "supergt": {
@@ -893,7 +893,7 @@
       "set": {"gears": [-2.4, 0, 3.1, 1.81, 1.21, 0.86], "finalDrive": 3.69, "idleRpm": 880, "redlineRpm": 7350,
               "limiterRpm": 7550, "soundTone": {"bright": 1.1, "intake": 0.873},
               "detail": {"airbox": 1.005, "mech": 1.253, "uneven": 0.515},
-              "acoustics": {"manifold": {"primary": [0.375, 39.6], "primaryLens": [0.375, 0.394, 0.394, 0.375]}, "exCam": 265, "inCam": 261}}
+              "acoustics": {"manifold": {"primary": [0.374, 39.6], "primaryLens": [0.341, 0.398, 0.409, 0.348]}, "exCam": 265, "inCam": 261}}
     },
 
     "bullet": {
@@ -902,7 +902,7 @@
       "transmission": {"type": "driver", "style": "sporty", "upTime": 0.32},
       "set": {"idleRpm": 710, "redlineRpm": 4650, "limiterRpm": 4850, "soundTone": {"bright": 0.528, "intake": 1.2},
               "detail": {"airbox": 0.642, "mech": 1.744, "uneven": 1.177},
-              "acoustics": {"manifold": {"primary": [0.647, 52.5], "primaryLens": [0.656, 0.639, 0.647, 0.664, 0.639, 0.656]}, "exCam": 276, "inCam": 272}}
+              "acoustics": {"manifold": {"primary": [0.665, 52.5], "primaryLens": [0.529, 0.741, 0.582, 0.794, 0.615, 0.728]}, "exCam": 276, "inCam": 272}}
     },
 
     "banshee": {
@@ -912,7 +912,7 @@
       "set": {"idleRpm": 960, "redlineRpm": 7450, "limiterRpm": 7650,
               "soundTone": {"bright": 0.549, "intake": 0.597},
               "detail": {"airbox": 0.553, "mech": 0.175, "uneven": 0.614},
-              "acoustics": {"manifold": {"primary": [0.512, 50.5], "primaryLens": [0.495, 0.512, 0.527, 0.504, 0.518, 0.495, 0.512, 0.527]}, "exCam": 241, "inCam": 237}}
+              "acoustics": {"manifold": {"primary": [0.621, 50.5], "primaryLens": [0.528, 0.59, 0.676, 0.725, 0.565, 0.713, 0.627, 0.541]}, "exCam": 241, "inCam": 237}}
     },
 
     "cheetah": {
@@ -932,7 +932,7 @@
       "transmission": {"type": "driver", "style": "sporty", "upTime": 0.33},
       "set": {"idleRpm": 840, "redlineRpm": 6300, "limiterRpm": 6500, "soundTone": {"bright": 0.66, "intake": 2.137},
               "detail": {"airbox": 1.027, "mech": 0.344, "uneven": 0.965},
-              "acoustics": {"manifold": {"primary": [0.875, 34.5], "primaryLens": [0.847, 0.875, 0.902, 0.862, 0.887, 0.847, 0.875, 0.902]}, "exCam": 295, "inCam": 291}}
+              "acoustics": {"manifold": {"primary": [0.557, 34.5], "primaryLens": [0.447, 0.49, 0.575, 0.618, 0.639, 0.671, 0.479, 0.533]}, "exCam": 295, "inCam": 291}}
     },
 
     "stafford": {
@@ -944,7 +944,7 @@
       "set": {"idleRpm": 720, "redlineRpm": 5650, "limiterRpm": 5800,
               "soundTone": {"bright": 1.019, "intake": 0.729},
               "detail": {"airbox": 0.653, "mech": 2.796, "uneven": 0.994},
-              "acoustics": {"manifold": {"primary": [0.319, 38.7], "primaryLens": [0.319, 0.336, 0.336, 0.319]}, "exCam": 257, "inCam": 252},
+              "acoustics": {"manifold": {"primary": [0.357, 38.7], "primaryLens": [0.326, 0.38, 0.391, 0.333]}, "exCam": 257, "inCam": 252},
               "voice": {"level": -10.4, "idleLevel": -9.1}}
     },
 
@@ -957,7 +957,7 @@
       "set": {"idleRpm": 830, "redlineRpm": 4600, "limiterRpm": 4800,
               "soundTone": {"bright": 0.532, "intake": 0.712},
               "detail": {"airbox": 1.5, "mech": 0.534, "uneven": 1.503},
-              "acoustics": {"manifold": {"primary": [1.007, 33.6], "primaryLens": [0.975, 1.007, 1.038, 0.992, 1.021, 0.975, 1.007, 1.038]}, "exCam": 277, "inCam": 273}}
+              "acoustics": {"manifold": {"primary": [0.845, 33.6], "primaryLens": [0.72, 0.803, 0.921, 0.987, 0.77, 0.971, 0.854, 0.736]}, "exCam": 277, "inCam": 273}}
     },
 
     "comet": {
@@ -974,7 +974,7 @@
       "set": {"idleRpm": 750, "redlineRpm": 4450, "limiterRpm": 4650,
               "soundTone": {"bright": 0.503, "intake": 0.389},
               "detail": {"airbox": 0.602, "mech": 1.264, "uneven": 0.746},
-              "acoustics": {"manifold": {"primary": [0.613, 25.6], "primaryLens": [1.26, 0.42, 1.331, 0.385]}, "exCam": 229, "inCam": 225}}
+              "acoustics": {"manifold": {"primary": [0.613, 34.2], "primaryLens": [1.26, 0.42, 1.331, 0.385]}, "exCam": 229, "inCam": 225}}
     },
 
     "bandito": {
@@ -990,7 +990,7 @@
       "set": {"gears": [-3.8, 0, 3.8, 2.06, 1.26, 0.88], "idleRpm": 770, "redlineRpm": 4350, "limiterRpm": 4550,
               "soundTone": {"bright": 0.86, "intake": 0.173},
               "detail": {"airbox": 2.582, "mech": 3.4, "uneven": 0.88},
-              "acoustics": {"manifold": {"primary": [0.515, 25.6], "primaryLens": [1.059, 0.353, 1.118, 0.323]}, "exCam": 219, "inCam": 216},
+              "acoustics": {"manifold": {"primary": [0.515, 34.2], "primaryLens": [1.059, 0.353, 1.118, 0.323]}, "exCam": 219, "inCam": 216},
               "voice": {"level": -9.6, "idleLevel": -11.0}}
     },
 
@@ -1484,7 +1484,7 @@
       "set": {"gears": [-3.0, 0, 3.0, 1.6, 1.0], "idleRpm": 590, "redlineRpm": 2950, "limiterRpm": 3150,
               "soundTone": {"bright": 1.1, "intake": 0.609},
               "detail": {"airbox": 0.979, "mech": 0.305, "uneven": 1.176},
-              "acoustics": {"manifold": {"primary": [0.346, 33.6], "primaryLens": [0.293, 0.319, 0.399, 0.426, 0.452, 0.48, 0.333, 0.359]}, "exCam": 256, "inCam": 252}}
+              "acoustics": {"manifold": {"primary": [0.346, 42.0], "primaryLens": [0.293, 0.319, 0.399, 0.426, 0.452, 0.48, 0.333, 0.359]}, "exCam": 256, "inCam": 252}}
     },
 
     "tug": {
@@ -1494,7 +1494,7 @@
       "set": {"gears": [-3.0, 0, 3.0, 1.6, 1.0, 0.8], "idleRpm": 530, "redlineRpm": 3100, "limiterRpm": 3300,
               "soundTone": {"bright": 1.099, "intake": 0.551},
               "detail": {"airbox": 1.095, "mech": 0.416, "uneven": 0.947},
-              "acoustics": {"manifold": {"primary": [0.339, 33.6], "primaryLens": [0.287, 0.313, 0.392, 0.418, 0.444, 0.47, 0.327, 0.353]}, "exCam": 258, "inCam": 254}}
+              "acoustics": {"manifold": {"primary": [0.339, 42.0], "primaryLens": [0.287, 0.313, 0.392, 0.418, 0.444, 0.47, 0.327, 0.353]}, "exCam": 258, "inCam": 254}}
     },
 
     "pcj600": {

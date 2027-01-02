@@ -44,7 +44,6 @@ void Cylinders::init(const CylinderSpec& s, double sr) {
     lift_[size_t(i)] = float(std::min(1.0, 0.16 * e * e * (3 - 2 * e) + 1.9 * l / (1 + 1.1 * l * l)));
     burn_[size_t(i)] = float(15 * u * u * std::exp(-5 * u * u * u));
   }
-  if (s.kind == CylinderKind::Rotary) initRotary();
   if (s.kind == CylinderKind::TwoStroke) initTwoStroke();
   c_.assign(s.at.size(), Cyl{});
   for (size_t i = 0; i < c_.size(); i++) c_[i].at = s.at[i];
@@ -70,7 +69,7 @@ void Cylinders::reset() {
     c.evo = 130.0 / 720; c.evc = 370.0 / 720; c.ivo = 350.0 / 720; c.ivc = 590.0 / 720;
     c.kx = 1 / (c.evc - c.evo); c.ki = 1 / (c.ivc - c.ivo);
   }
-  if (s_.kind != CylinderKind::FourStroke) resetChambers();
+  if (s_.kind == CylinderKind::TwoStroke) resetTwoStroke();
 }
 
 void Cylinders::setGas(double man, double tIn, double back, double tEx, double exA, double inA, double vt) {
@@ -104,7 +103,6 @@ void Cylinders::step(double phase, Pipe* ex, Pipe* in) {
   }
   work = rise = 0;
   due = opened = top = seated = 0;
-  if (s_.kind == CylinderKind::Rotary) return stepRotary(da, ex, in);
   if (s_.kind == CylinderKind::TwoStroke) return stepTwoStroke(phase, da, ex, in);
   const size_t n = c_.size();
   for (size_t i = 0; i < n; i++) {

@@ -1,6 +1,7 @@
 // The engine's sound, worked out from its physics: simulated cylinders between exhaust and intake pipes built from the
 // car's sheet, its turbo, its afterfire, its temperatures, its gearbox's whine. Four-stroke petrol engines play on
-// pipes.h; diesels, rotaries and two-strokes on the pipe network here. Rendered in blocks, parameters constant over one.
+// pipes.h, rotaries on rotary.h; diesels and two-strokes on the pipe network here. Rendered in blocks, parameters constant
+// over one.
 #pragma once
 #include <array>
 #include <cstdint>
@@ -12,6 +13,7 @@
 #include "grw/car_spec.h"
 #include "grw/cylinders.h"
 #include "grw/pipes.h"
+#include "grw/rotary.h"
 #include "grw/turbo.h"
 
 namespace grw {
@@ -53,10 +55,21 @@ struct SynthOut {
   float* blastIn = nullptr;  // backfires at the intake
 };
 
+/** Another simulation that a mod brings for some of its cars. EngineSynth then plays it, and all the rest of that class sleeps. */
+class GuestEngine {
+ public:
+  virtual ~GuestEngine() = default;
+  virtual void render(const SynthOut& o, int n, const EngineParams& p) = 0;
+  virtual void flatShift(double seconds) = 0;
+};
+
 class EngineSynth {
  public:
+  /** set once by such a mod, before the first synth: makes the car's engine, or nullptr to leave the car to this synth */
+  static inline std::unique_ptr<GuestEngine> (*makeGuest)(const CarSpec& car, double sampleRate, uint32_t seed, int quality) = nullptr;
   static inline double testSteep = 0.3, testJet = 1, testEddy = 1;  // the exhaust waves' steepening (0.86 x ~0.35 bar a unit); tests
-  EngineSynth(const CarSpec& spec, double sampleRate, uint32_t seed = 0);
+  /** quality: 1 to 4, for makeGuest only */
+  EngineSynth(const CarSpec& spec, double sampleRate, uint32_t seed = 0, int quality = 1);
   ~EngineSynth();
   /** n samples (one block) with parameters constant over the block */
   void render(const SynthOut& o, int n, const EngineParams& p);
@@ -118,6 +131,7 @@ class EngineSynth {
   Turbo* turboModelTest() { return turbo ? &tb_ : nullptr; }
 
  private:
+  std::unique_ptr<GuestEngine> guest_;  // of makeGuest
   struct Port {
     double exT = 1e9, exDur = 0.005, exAmp = 0, inT = 1e9, inDur = 0.005, inAmp = 0;
     int64_t inWait = -1;
@@ -136,9 +150,9 @@ class EngineSynth {
   double ovrU_[2][24] = {}, ovrTurn_ = 1;
   int ovrSlot_ = 0;
   void afRelease(const AfCharge& ch);
-  // ---- simulated cylinders (cylinders.h): diesels, rotaries and two-strokes
+  // ---- simulated cylinders (cylinders.h): diesels and two-strokes
   void setCylGas();
-  void cylBurn(int k, bool fires, double fuel, double idleish, double bw);
+  void cylBurn(int k, bool fires, double fuel, double idleish);
   void cylStep();
   double blockSample();
  public:
@@ -146,7 +160,7 @@ class EngineSynth {
   /** 0..1: this model of car's own small differences (the bonnet's and the body's sound, for the render) */
   double own(int i) const { return own_[i & 15]; }
   /** four-stroke petrol engines play on pipes.h, the others on the pipe network here */
-  bool onPipes() const { return pipes_ != nullptr; }
+  bool onPipes() const { return pipes_ != nullptr || guest_ != nullptr; }
   double idleFixDb() const { return idleFixDb_; }
   /** tests: what goes into the exhaust's saturation (its knee is at 0.6) */
   struct SatProbe { double n = 0, over = 0, peak = 0, in2 = 0, err2 = 0; };
@@ -155,8 +169,8 @@ class EngineSynth {
  private:
   double charge01() const;
   bool cylOn_ = false;  // the simulated cylinders play (off: the drawn puffs, a reference to set their level against)
-  // ---- the four-stroke petrol engines' core (pipes.h)
-  std::unique_ptr<PipeEngine> pipes_;
+  // ---- the petrol engines' core
+  std::unique_ptr<EngineModel> pipes_;  // pipes.h, or a rotary's rotary.h
   bool pipesOn_ = false;
   double pipeOut_ = 1, pipeEx_ = 0, pipeIn_ = 0, pipeMe_ = 0, pipeMono_ = 0, pipeMain_ = 0, pipeUp_ = 1, pipeUpS_ = 1, pipeLp_ = 0, pipeLpA_ = 0.16;
   double pipeCr_ = 10, pipeLobe_ = 110;
@@ -164,6 +178,7 @@ class EngineSynth {
   std::vector<float>* pipePeaks_ = nullptr;  // (calibration only)
   PipeCtl pipeCtl_;
   PipeSpec pipeSpec() const;
+  RotarySpec rotarySpec(const PipeSpec& p) const;
   static double camRough(const PipeSpec& s, bool carb);
   void pipeCharge(int k, bool fires, double idleish, const AfCharge& left);
   void pipeStep(double cycleHz, bool ctl);
@@ -234,9 +249,17 @@ class EngineSynth {
 
   double SR;
   int cyl;
-  bool rotary, diesel, brap, turbo, turboParallel;
-  // "detail" in the engine sheet: its intake's level and pitch, its bare engine's noise and pitch, its chain
-  double bikeIn_ = 1, bikeBox_ = 1, bikeMech_ = 1, bikeTone_ = 1, bikeJet_ = 1, chainK_ = 0, chainPh_ = 0, chainA_ = 0;
+  bool rotary, diesel, turbo, turboParallel;
+  /** "detail" in the engine's sheet */
+  struct Detail {
+    double intake = 1, airbox = 1;    // the intake's level, the pitch of its box
+    double mech = 1, mechTone = 1;    // the bare engine's noise and its pitch
+    double jet = 0.24;                // the hiss of the gas
+    double plenum = 0.4;              // how far apart the runners stand along the plenum (0: all at one point)
+    double exhaust = 2;               // the exhaust's level against the rest
+    double steep = 1;                 // how fast the exhaust's waves steepen into shocks (0: never)
+  } detail_;
+  double chainK_ = 0, chainPh_ = 0, chainA_ = 0;
   synth::SVF chainF_, chainF2_;
   double chainSample();
   bool twoStroke = false;  // one firing per turn, four-stroking at light load
@@ -281,7 +304,6 @@ class EngineSynth {
   double knock = 0;
   synth::SVF knockF, knockF2;
   double lopePh = 0, lopeF = 4.2, lopeV = 0;
-  double carry[2] = {0, 0};
   bool vtOn = false;
   double vt = 0, vtKick = 0;
   double wt = 0.05, wt2 = 0, boost = 0, wg = 0;

@@ -133,21 +133,29 @@ void PipeEngine::init(const PipeSpec& sp, double sr, uint32_t seed) {
   const int nl = e.lines;
   pri_.assign(n, {}); run_.assign(n, {});
   for (size_t c = 0; c < n; c++) {
-    pri_[c].init(e.pri[c], e.priD, 0.985, K(0.86), 0.35, sr);
+    pri_[c].init(e.pri[c], e.priD, 0.985, K(0.86), 0.35 * e.steep, sr);
     run_[c].init(e.run[0], e.run[1], 1, K(0.8), 0, sr);
   }
   sec_.assign(size_t(nc_), {});
-  for (int c = 0; c < nc_; c++) sec_[size_t(c)].init(e.sec * (1 + 0.13 * c), e.pipe * (nc_ > nl ? 0.78 : 0.92), 0.99, K(0.8), 0.3, sr);
+  for (int c = 0; c < nc_; c++) sec_[size_t(c)].init(e.sec * (1 + 0.13 * c), e.pipe * (nc_ > nl ? 0.78 : 0.92), 0.99, K(0.8), 0.3 * e.steep, sr);
   mid_.assign(size_t(nl), {}); cha_ = chb_ = tail_ = mid_;
   for (int i = 0; i < nl; i++) {
     const double k = 1 + 0.06 * i, d = e.pipe * std::sqrt(e.big) * 1.05;
     const size_t u = size_t(i);
-    mid_[u].init(e.mid * k, e.pipe, 0.985, K(0.7), 0.3, sr);
+    mid_[u].init(e.mid * k, e.pipe, 0.985, K(0.7), 0.3 * e.steep, sr);
     cha_[u].init(e.chA * k, d, e.wall, K(e.damp), 0, sr);
     chb_[u].init(e.chB * k, d, e.wall, K(std::min(0.8, e.damp * 1.3)), 0, sr);
-    tail_[u].init(e.tail * k, e.pipe, 0.99, K(0.82), 0.25, sr);
+    tail_[u].init(e.tail * k, e.pipe, 0.99, K(0.82), 0.25 * e.steep, sr);
   }
   for (auto& t : run_) t.set(350, sr);
+  // the runners stand in a row along the plenum: what the far ones draw is heard later, and fainter
+  way_.clear();
+  late_.clear(); near_.clear();
+  if (e.place.size() == n) {
+    way_.assign(256, 0.0);
+    while (double(way_.size()) < 1.2 / 343 * sr + 4) way_.resize(2 * way_.size(), 0.0);
+    for (double x : e.place) { late_.push_back(clampd(x, 0, 1.2) / 343 * sr); near_.push_back(1 / (1 + x)); }
+  }
   deep_.init(88, 0.9, sr);
   body_[0].init(720 * e.mechTone, 6, sr); body_[1].init(1500 * e.mechTone, 7, sr); body_[2].init(2900 * e.mechTone, 6, sr);
   inR_[0].init(150 * e.airbox[0], 2.2, sr); inR_[1].init(420 * e.airbox[1], 2.5, sr); inR_[2].init(1100 * e.airbox[2], 2, sr);
@@ -216,6 +224,7 @@ double PipeEngine::cylinders_() {
   theta_ += ctl_.dth;
   if (theta_ >= 720) theta_ -= 720;
   double tq = 0, sumIn = 0, dpB = 0;
+  const size_t wayN = way_.size();
   opened = 0;
   // (each pipe's share of the hiss grows with the engine, as at the tip)
   const double hiss = 0.05 * e.jet * std::min(1.0, std::sqrt(0.0018 * e.lines / Vd_)) * (0.15 + 0.85 * std::min(1.0, 1.5 * thr_));
@@ -317,6 +326,12 @@ double PipeEngine::cylinders_() {
     }
     const double wb = a - ru.Z * Mi, af = (pm_ - P0) * 0.965 - ru.ob * 0.93;
     sumIn += (af - ru.ob) / ru.Z;
+    if (wayN) {
+      const size_t k = size_t(late_[c]);
+      const double q = (af - ru.ob) / ru.Z * near_[c], w = late_[c] - double(k);
+      way_[(wayAt_ + k) & (wayN - 1)] += q * (1 - w);
+      way_[(wayAt_ + k + 1) & (wayN - 1)] += q * w;
+    }
     ru.write(af, wb);
     // the next spark
     if (th >= 560 && o < 560) {
@@ -425,13 +440,16 @@ void PipeEngine::sample(double& ex, double& in, double& mech) {
   const double slow = slow_ = std::max(0.0, 1 - std::max(0.0, ctl_.rpm - e.idle) / 1500) * (1 - std::min(1.0, 3 * ctl_.gas));
   double e0 = tip_[0] + jn * tm_[0] * tm_[0] * 9;
   if (e.lines > 1) e0 = 0.5 * (e0 + tip_[1] + jn * tm_[1] * tm_[1] * 9);
+  e0 *= e.exhaust;
   lifeS_ += (life_ - lifeS_) * kLife_;
   e0 *= 1 + 0.25 * slow * lifeS_;
   // the depth of an idle: the slow pulses fill the silencer's boxes and the floor above them, a plain tube has neither
   const double d0 = deep_.y1;
   e0 += kIdleDeep * slow * 2 * (deep_.run(e0) - d0);
-  const double dI = (sumIn_ - pI_) / k48_;
-  pI_ = sumIn_;
+  double drawn = sumIn_;
+  if (!way_.empty()) { drawn = way_[wayAt_]; way_[wayAt_] = 0; wayAt_ = (wayAt_ + 1) & (way_.size() - 1); }
+  const double dI = (drawn - pI_) / k48_;
+  pI_ = drawn;
   double inn = inR_[0].run(dI) * 5 + inR_[1].run(dI) * 6 + inR_[2].run(dI) * 4 + dI * 0.25;
   // (at idle the shut throttle stands between the valves and the airbox: the exhaust is what is heard)
   const double shut = 0.05 + 0.07 * clampd((ctl_.rpm - 1.1 * e.idle) / 1200, 0, 1);
@@ -453,12 +471,10 @@ void PipeEngine::sample(double& ex, double& in, double& mech) {
   const double me = body_[0].run(mx) * 7 + body_[1].run(mx) * 8 + body_[2].run(mx) * 7;
   double v[3] = {e0 * 7.2 * (1 - 0.5 * inT), inn * 0.85 * (0.62 + 0.88 * inT), me * 0.055 * (0.5 + 0.25 * inT) * e.mech * (1 - kIdleMech * slow)}, sum = 0;
   for (int i = 0; i < 3; i++) { hp_[i] += (v[i] - hp_[i]) * kHp_; v[i] -= hp_[i]; sum += v[i]; }
-  // the compressor: a quiet idle comes up, as the ear does it, and the loudest cracks round off
+  // the compressor: a quiet idle comes up, as the ear does it
   const double pk = std::fabs(sum);
   env_ = pk > env_ ? env_ + (pk - env_) * kAtk_ : env_ * kRel_;
-  double gn = 0.55 * std::pow(env_ + 0.003, -0.65);
-  const double y = pk * gn;
-  if (y > 1e-4) gn *= std::tanh(y) / y;
+  const double gn = 0.55 * std::pow(env_ + 0.003, -0.65);
   ex = v[0] * gn; in = v[1] * gn; mech = v[2] * gn;
 }
 

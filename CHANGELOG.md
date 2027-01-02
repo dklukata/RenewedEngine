@@ -1,5 +1,50 @@
 # Changelog
 
+## Unreleased
+
+Nothing changes in the game.
+
+### Technical changes
+
+- A mod built on `core` can bring its own simulation for some of its cars: `EngineSynth::makeGuest`, called for each synth that is built. It returns a `GuestEngine`,
+  or nothing to leave the car to this synth.
+- `EngineFrame::quality` and `AudioPrepare(profiles, quality)`: 1 to 4, passed on to that simulation. The synths are kept apart by quality.
+
+## 0.6.0
+
+Clearer petrol engines, with more of the exhaust, and a new rotary. For both packs. The diesels, the scooters and the motorbikes keep their sound.
+
+### What's new for players
+
+- **Clearer petrol engines.** You hear each cylinder at its own moment, and more of the exhaust next to the intake. The peaks are no longer
+  bent: when the sound is too loud, all of it is turned down.
+- **Less of a trumpet.** Many cars had the exhaust manifolds of a race car. They now have those of a road car, shorter and uneven. You hear it most on
+  the muscle cars of the Realistic pack.
+- **A new rotary**, for the ZR-350 of the Realistic pack. The gas of the six faces of its two rotors is simulated.
+
+**Updating from 0.5.1.** Replace `RenewedEngine.asi` and the whole `RenewedEngine` folder: the engine sheets changed too. Keep your own ini: there is
+no new setting.
+
+### Technical changes
+
+Four-stroke petrol engines and the rotary sound different from 0.5.1, in both packs. Diesels and two-strokes do not change.
+
+- Petrol engines (`pipes.cpp`):
+  - the runners stand in a row along the plenum, so the throttle hears each cylinder at its own moment (`detail.plenum`, 0.4 by default);
+  - the exhaust is twice as loud against the intake and the block (`detail.exhaust`, 2 by default), and the hiss of the gas is lower
+    (`detail.jet`, 0.24 by default);
+  - `detail.steep` (1 by default) sets how fast the exhaust's waves steepen into shocks, for a car whose line cracks;
+  - their peaks are never bent: the ceiling, the saturation of the intake and the rounding of the loudest cracks are gone. The mixer's limiter does that work.
+- The rotary has a model of its own, `rotary.cpp`: the gas of its six faces, from the intake's mouth to the tips, in pascals. It takes the place of the one in
+  `chambers.cpp`. `detail.out` (dB) is its level, the same for all its exhausts.
+- For the rotary: `wool` on a `res` or a `straight` `muffler` (the packing around the pierced tube is simulated), `acoustics.ports`, `acoustics.spark` and
+  `acoustics.intake.pedal` (larger ports, an earlier spark, a sharper pedal).
+- The motorbikes' sheets set `plenum` to 0 and `exhaust` to 1, in both packs: their balance stays as it was.
+- Exhaust manifolds reviewed in both packs. Many engines had long headers of one length, which harden the sound at high revs: they now have the
+  sizes of a real car's, each runner of its own length. The old big V8s of the Vanilla pack get wider runners.
+- `exhaust`, `intake` and `airbox` are set on the old American V8s, to hear more of the exhaust.
+- `android/shim` has the SSE functions `rotary.cpp` uses.
+
 ## 0.5.1
 
 Better idles, and a clean cockpit view. For both packs. Mostly petrol engines: the diesels keep their idle.
