@@ -354,8 +354,11 @@ struct ReLink {
   float rpm, redline, limiter;
   int shifting, manual, ownPush;
   float powerMul;
+  float ratio, wheelRadius, clutch;  // engine turns per wheel turn (< 0 in reverse), m, 1 = engaged
+  int solverActive;                  // ConduccionPro drives the wheels itself (it writes these two)
+  float slipRpm;                     // engine rpm while its wheels or clutch slip, 0 = not
 };
-extern "C" __declspec(dllexport) ReLink RE_Link = {1, 0, 1, 5, 800, 7000, 7200, 0, 0, 0, 1.0f};
+extern "C" __declspec(dllexport) ReLink RE_Link = {3, 0, 1, 5, 800, 7000, 7200, 0, 0, 0, 1.0f, 0, 0.31f, 0, 0, 0};
 double LinkPower() { return std::clamp(double(RE_Link.powerMul), 0.3, 3.0); }
 // [Manual]: the player changes gear with the keyboard
 bool g_manual = true, g_gearHud = true;
@@ -1186,6 +1189,10 @@ double ManualEffects(uint8_t* veh, double thrust, const re::GearboxIn& in, const
   float* turn = reinterpret_cast<float*>(veh + 0x50);  // CPhysical::m_vecTurnSpeed
   if (!mat || !onGround) return thrust;
   const double t = re::AudioNow();
+  if (o.spinning && RE_Link.solverActive && !IsBike(veh)) {
+    if (in.v < -0.5) At<float>(veh, V_Brake) = 0;  // its tyres stop the car, not a fixed rate
+    return thrust;
+  }
   if (o.spinning) {
     if (!IsBike(veh)) {  // the driven wheels spin (0 front left, 1 rear left, 2 front right, 3 rear right)
       const char drive = At<char>(At<uint8_t*>(veh, V_Handling), 0x74);
@@ -1318,7 +1325,7 @@ double OnDrive(uint8_t* veh, double thrust, float gas, uint8_t vanillaGear, floa
       if (g_manualGear >= 1 && in.v < -0.5 && Mem<int16_t>(0xB73458 + 0x20) > 0) in.gas = 1;
     }
   }
-  const re::GearboxOut& o = g_box.step(in);
+  re::GearboxOut o = g_box.step(in);
   if (playerDrives && g_realDrive) thrust = RealThrust(veh, float(thrust), in, o, wheelsOnGround);
   else if (playerDrives && !g_vanillaDrive) thrust *= o.thrustMul;
   if (playerDrives && g_gameSpeed && o.gear >= 1) thrust = OwnThrust(veh, float(thrust), in, o, wheelsOnGround);
@@ -1343,7 +1350,22 @@ double OnDrive(uint8_t* veh, double thrust, float gas, uint8_t vanillaGear, floa
     RE_Link.shifting = o.shifting;
     RE_Link.manual = g_manual;
     RE_Link.ownPush = g_gameSpeed || g_realDrive;
+    {
+      const re::GearboxSpec& sp = g_box.spec();
+      const double r = sp.wheelRadius;
+      RE_Link.wheelRadius = float(r);
+      RE_Link.ratio = g_hudGear > 0 ? float(g_box.wheelRpm(g_hudGear, 1.0) * 6.283185307 * r / 60.0)
+                      : g_hudGear < 0 ? float(-sp.reverse * g_box.finalDrive()) : 0.0f;
+      RE_Link.clutch = g_hudGear == 0 || o.shifting ? 0.0f : 1.0f;
+    }
     ++RE_Link.tick;
+  }
+
+  // the sound follows ConduccionPro's wheels, not the timed spin of the gearbox
+  if (playerDrives && RE_Link.solverActive) {
+    const double top = g_box.spec().limiter;
+    if (RE_Link.slipRpm > 0) o.rpm = std::clamp(double(RE_Link.slipRpm), g_box.spec().idle, top);
+    if (o.spinning) o.limiter = o.rpm >= top - 120;
   }
 
   // where it is heard from
